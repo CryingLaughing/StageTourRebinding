@@ -15,6 +15,8 @@ namespace TourKeys;
 internal static class Polish
 {
     static BindingsList refreshed;
+    static BindingsPage listening;
+    static int hintFrame;
     static readonly List<(PanelMenu panel,int due)> panels=new();
     static void PlayerPanel(PanelMenu __instance)
     {
@@ -57,6 +59,21 @@ internal static class Polish
 
     internal static void Tick()
     {
+        if(listening is not null&&Time.frameCount>=hintFrame)
+        {
+            var page=listening;
+            listening=null;
+            if(page&&page._rebindDialog&&page._rebindDialog.isActiveAndEnabled)
+            {
+                foreach(var text in page.transform.root.GetComponentsInChildren<TMP_Text>(false))
+                {
+                    if(text.text!="Navbar.")continue;
+                    var entry=text.GetComponentInParent<RebirthClient.Common.Menu.NavIcons.NavbarEntry>(true);
+                    if(entry)entry.gameObject.SetActive(false);
+                    else text.text=string.Empty;
+                }
+            }
+        }
         for(int i=panels.Count-1;i>=0;i--)
         {
             var item=panels[i];
@@ -109,6 +126,10 @@ internal static class Polish
         if (!dialog || !dialog._headerText) return;
         if (dialog._headerText.text == "Menu.ControlPrompt")
             dialog._headerText.text = Text("Menu.BindingsList.ControlPrompt", "Bind a Control");
+        // This countdown has no cancel shortcut. The usual Back button can
+        // itself be the new input. Hide only the empty native action hint.
+        listening=__instance;
+        hintFrame=Time.frameCount+2;
     }
 
     private static void Row(BindingNavItem __instance)
