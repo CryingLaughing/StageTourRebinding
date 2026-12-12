@@ -3,468 +3,453 @@
 // Required Notice: Copyright (c) 2026 STAGE TOUR Custom Songs contributors (https://github.com/CryingLaughing/StageTourCustomSongs)
 
 using System;
-using System.Runtime.InteropServices;
-using BepInEx.Logging;
-using BepInEx.Unity.IL2CPP.Hook;
+using System.Collections.Generic;
+using System.Linq;
 using Gilzoide.FlexUi;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
-using RebirthClient.Common.Input;
+using RebirthClient.Common;
 using RebirthClient.Common.Localization;
+using RebirthClient.Common.Input;
+using RebirthClient.Common.Input.Actions;
+using RebirthCommon.Info;
 using RebirthClient.Common.Menu;
-using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Common.Menu.Pages;
 using RebirthClient.Common.Players;
+using RebirthClient.Menu.Bindings;
 using RebirthClient.Menu.SettingsMenu;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using UnityObject = UnityEngine.Object;
+using Object = UnityEngine.Object;
 
 namespace TourKeys;
 
 internal static class SettingsEntry
 {
     internal const string EntryName = "Stage Tour Controls Settings Tab";
-    private static readonly ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("Controls Settings");
-    private static Action<bool> openBinding;
-    private static Func<bool> bindingIsOpen;
-    private static Action<int> navigate;
-    private static Action confirm;
-    private static Action<int> changeValue;
-    private static Func<bool> captureActive;
-    private static Func<bool> inSubpage;
-    private static Func<bool> otherTabBusy;
-    private static Action closeOtherTab;
-    private static UnityAction leaveForOtherTab;
-    private static Action back;
-    private static Action closeSettingsPane;
+    internal const string PaneName = "Stage Tour Controls Preview";
     private static SettingsMenu settings;
-    private static Page settingsPage;
-    private static HierarchicalNavGroup sidebarGroup;
-    private static ButtonNavigatable bindingTab;
-    private static GameObject activePane;
-    private static GameObject previousStockPane;
-    private static bool paneHasInput;
-    private static CanvasGroup lockedSidebar;
-    private static bool sidebarRaycasts;
-    private static UnityAction submit;
-    private static UnityAction preview;
-    private static INativeDetour inputDetour;
-    private static PageInput originalInput;
-    private static readonly PageInput RoutedInput = HandleSettingsInput;
+    private static Page editor;
+    private static HierarchicalNavGroup sidebar;
+    private static ButtonNavigatable tab;
+    private static GameObject preview, previous;
+    private static TMP_Text tabText, title;
+    private static Transform content, rowTemplate;
+    private static readonly List<PreviewLine> rows = new();
+    private static UnityAction select, submit, leave;
+    private static bool returning;
+    private static Il2CppSystem.Action<Player, int> playerChanged;
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    private delegate void PageInput(IntPtr page, int player, IntPtr input, IntPtr method);
-
-    internal static bool IsSettingsScreenOpen => settingsPage && settingsPage.IsCurrentPage;
-    internal static Transform SettingsPaneTemplate => FindSettings()?._generalSettingsTab?.transform;
-    internal static Transform SettingsPaneParent => SettingsPaneTemplate?.parent;
-    internal static Transform RowTemplate => SettingsPaneTemplate?.Find("Viewport/Content/CalibrateButton");
-    internal static DialogManager NativeDialogManager => FindSettings()?._dialogManager;
-
-    internal static bool HandlesCurrentPageInput => inputDetour is not null &&
-        IsSettingsScreenOpen && activePane && activePane.activeInHierarchy;
-
-    internal static void Install(Harmony patches, Action<bool> open, Func<bool> isOpen, Action<int> move,
-        Action accept, Action cancel, Action onStockTab, Func<bool> isCapturing, Func<bool> isSubpage,
-        Action<int> change = null)
+    internal static void Install(Harmony patches)
     {
-        openBinding = open ?? throw new ArgumentNullException(nameof(open));
-        bindingIsOpen = isOpen ?? throw new ArgumentNullException(nameof(isOpen));
-        navigate = move ?? throw new ArgumentNullException(nameof(move));
-        confirm = accept ?? throw new ArgumentNullException(nameof(accept));
-        back = cancel ?? throw new ArgumentNullException(nameof(cancel));
-        closeSettingsPane = onStockTab;
-        captureActive = isCapturing ?? throw new ArgumentNullException(nameof(isCapturing));
-        inSubpage = isSubpage ?? throw new ArgumentNullException(nameof(isSubpage));
-        changeValue = change;
         try
         {
-            var start = AccessTools.DeclaredMethod(typeof(SettingsMenu), "Start");
-            if (start == null)
-                throw new MissingMethodException(typeof(SettingsMenu).FullName, "Start");
-            patches.Patch(start, postfix: new HarmonyMethod(typeof(SettingsEntry), nameof(AddSettingsTab))
-                { priority = Priority.Last, after = new[] { "local.stagetour.customsongs" } });
-            var close = new HarmonyMethod(typeof(SettingsEntry), nameof(OnStockTabSelected));
-            var guard = new HarmonyMethod(typeof(SettingsEntry), nameof(AllowStockTabSelection));
-            foreach (var tabMethod in new[] { nameof(SettingsMenu.ShowGeneralSettings), nameof(SettingsMenu.ShowAudioSettings),
+            void After(string method, string handler)
+            {
+                var target = AccessTools.DeclaredMethod(typeof(SettingsMenu), method)
+                    ?? throw new MissingMethodException(typeof(SettingsMenu).FullName, method);
+                patches.Patch(target, postfix: new HarmonyMethod(typeof(SettingsEntry), handler)
+                    { priority = Priority.Last, after = new[] { "local.stagetour.customsongs" } });
+            }
+
+            foreach (var show in new[] { nameof(SettingsMenu.ShowGeneralSettings), nameof(SettingsMenu.ShowAudioSettings),
                          nameof(SettingsMenu.ShowGraphicsSettings), nameof(SettingsMenu.ShowAccountSettings),
                          nameof(SettingsMenu.ShowCredits) })
-            {
-                var show = AccessTools.DeclaredMethod(typeof(SettingsMenu), tabMethod);
-                if (show is not null)
-                    patches.Patch(show, prefix: guard, postfix: close);
-            }
-            var disable = AccessTools.DeclaredMethod(typeof(SettingsMenu), "OnDisable");
-            if (disable is not null)
-                patches.Patch(disable, postfix: new HarmonyMethod(typeof(SettingsEntry), nameof(OnSettingsDisabled)));
-            var pop = AccessTools.DeclaredMethod(typeof(PageManager), nameof(PageManager.PopPage));
-            if (pop is not null)
-                patches.Patch(pop, prefix: new HarmonyMethod(typeof(SettingsEntry), nameof(RouteNavbarBack)));
+                After(show, nameof(StockTab));
+            After("OnDisable", nameof(Disabled));
+            After("OnEnable", nameof(Enabled));
+            After("OnLanguageChanged", nameof(UpdateTitle));
+            After("OnDestroy", nameof(Teardown));
+            After("Start", nameof(AddTab));
         }
-        catch (Exception error)
-        {
-            Log.LogWarning($"Could not add Controls to Settings: {error.Message}");
-        }
-
-        try
-        {
-            var pageClass = Il2CppClassPointerStore<Page>.NativeClassPtr;
-            var handleInput = IL2CPP.il2cpp_class_get_method_from_name(pageClass, nameof(Page.HandleMenuAction), 2);
-            if (handleInput == IntPtr.Zero || Marshal.ReadIntPtr(handleInput) == IntPtr.Zero)
-                throw new MissingMethodException(typeof(Page).FullName, nameof(Page.HandleMenuAction));
-            inputDetour = INativeDetour.CreateAndApply(Marshal.ReadIntPtr(handleInput), RoutedInput, out originalInput);
-        }
-        catch (Exception error)
-        {
-            Log.LogWarning($"Could not connect native navigation to Controls: {error.Message}");
-        }
+        catch (Exception e) { Warn(e); }
     }
 
-    private static SettingsMenu FindSettings()
+    private static void Warn(Exception error) =>
+        Debug.LogWarning("Controls shortcut unavailable in Settings: " + error.Message);
+
+    // Retain the stock look and navigation, replacing all template actions
+    // before a clone is activated. The originals must never run on this tab.
+    private static ButtonNavigatable ButtonFor(Transform root)
     {
-        if (settings)
-            return settings;
-        var canvas = GameObject.Find("Menu Canvas");
-        var root = canvas ? canvas.transform.Find("SettingsMenu") : null;
-        return root ? root.GetComponent<SettingsMenu>() : null;
+        var button = root.GetComponent<ButtonNavigatable>();
+        var component = root.GetComponent<ButtonComponent>();
+        if (component) component.enabled = false;
+        button._onSubmit = new Button.ButtonClickedEvent();
+        button._onPlayerSubmit = new UnityEvent<Player>();
+        button._onHoldSubmit = new UnityEvent<Player>();
+        button._onSelected = new UnityEvent();
+        button.AddOnSubmitListener(submit);
+        return button;
     }
 
-    private static void AddSettingsTab(SettingsMenu __instance)
+    private static TMP_Text Label(Transform root)
     {
+        var localize = root.GetComponent<LocalizeText>();
+        if (localize) localize.enabled = false;
+        return root.GetComponent<TMP_Text>();
+    }
+
+    private static void AddTab(SettingsMenu __instance)
+    {
+        var parent = __instance.transform.Find("SafeZone/Sidebar");
+        var destination = __instance.transform.parent.Find("BindingsMenu");
+        if (!parent || parent.Find(EntryName) || !destination || !destination.GetComponent<BindingsPage>())
+            return;
+
         GameObject staging = null;
         GameObject entry = null;
         try
         {
             settings = __instance;
-            settingsPage = settings._page;
-            var sidebar = settings.transform.Find("SafeZone/Sidebar");
-            sidebarGroup = sidebar ? sidebar.GetComponent<HierarchicalNavGroup>() : null;
-            if (!sidebarGroup)
-                throw new InvalidOperationException("The Settings sidebar navigation group was missing.");
-            if (sidebar.Find(EntryName))
-                return;
+            editor = destination.GetComponent<Page>();
+            sidebar = parent.GetComponent<HierarchicalNavGroup>();
+            if (!editor || !editor.PageConfig || !sidebar) return;
+            previous = null;
+            returning = false;
+            rows.Clear();
+            select ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(ShowPreview));
+            submit ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(OpenEditor));
+            leave ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(() => Hide(false)));
 
-            var template = sidebar.Find("General");
-            if (!template || !template.GetComponent<ButtonNavigatable>())
-                throw new InvalidOperationException("The General sidebar tab template was missing.");
-
-            // Prepare an inactive clone so the native button never registers its stock listeners.
             staging = new GameObject("Controls Settings Staging");
             staging.SetActive(false);
-            entry = UnityObject.Instantiate(template.gameObject, staging.transform, false);
+            var general = parent.Find("General");
+            entry = Object.Instantiate(general.gameObject, staging.transform, false);
             entry.SetActive(false);
             entry.name = EntryName;
+            tab = ButtonFor(entry.transform);
+            tab.AddOnSelectedListener(select);
+            tabText = Label(entry.transform.Find("ButtonText"));
+            tabText.fontSizeMax = tabText.fontSize;
+            tabText.fontSizeMin = 20;
+            tabText.enableAutoSizing = true;
 
-            var button = entry.GetComponent<ButtonNavigatable>();
-            var stockButton = entry.GetComponent<ButtonComponent>();
-            if (stockButton)
-                stockButton.enabled = false;
-            button._onSubmit = new Button.ButtonClickedEvent();
-            button._onPlayerSubmit = new UnityEvent<Player>();
-            button._onHoldSubmit = new UnityEvent<Player>();
-            button._onSelected = new UnityEvent();
-            preview ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(() => OpenBinding(false)));
-            submit ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(() => OpenBinding(true)));
-            button.AddOnSelectedListener(preview);
-            button.AddOnSubmitListener(submit);
+            // Credits is the native Settings tab that previews a separate page.
+            // It has no settings fields, so cloning it cannot register new settings.
+            preview = Object.Instantiate(settings._creditsTab, staging.transform, false);
+            preview.SetActive(false);
+            preview.name = PaneName;
+            var source = settings._generalSettingsTab.transform;
+            preview.transform.Find("TitleSection").gameObject.SetActive(false);
+            var heading = Object.Instantiate(source.Find("TitleSection"), preview.transform, false);
+            heading.name = "Controls Title";
+            title = Label(heading.Find("Title"));
+            heading.Find("Subtitle").GetComponent<LocalizeText>()._localizationKey =
+                "Menu.BindingsList.SelectInputDevice.Description";
+            UpdateTitle(settings);
 
-            var label = entry.transform.Find("ButtonText");
-            var text = label ? label.GetComponent<TextMeshProUGUI>() : null;
-            if (!text)
-                throw new InvalidOperationException("The General sidebar tab label was missing.");
-            var localize = label.GetComponent<LocalizeText>();
-            if (localize)
-                localize.enabled = false;
-            text.text = "Controls";
+            content = preview.transform.Find("Viewport/Content");
+            content.Find("GameObject").gameObject.SetActive(false);
+            var stock = source.Find("Viewport/Content");
+            rowTemplate = stock.Find("Gameplay Header");
+            if (!rowTemplate) throw new InvalidOperationException("Missing Settings header.");
+            var launch = Object.Instantiate(stock.Find("CalibrateButton"), content, false);
+            launch.name = "Control Configuration";
+            ButtonFor(launch);
+            launch.Find("Text").GetComponent<LocalizeText>()._localizationKey = "Menu.SplashScreen.ControlConfiguration";
 
-            entry.transform.SetParent(sidebar, false);
-            var songs = sidebar.Find("Stage Tour Custom Songs Settings Tab");
-            entry.transform.SetSiblingIndex((songs ? songs : template).GetSiblingIndex() + 1);
+            preview.transform.SetParent(settings._generalSettingsTab.transform.parent, false);
+            entry.transform.SetParent(parent, false);
+            var songs = parent.Find("Stage Tour Custom Songs Settings Tab");
+            entry.transform.SetSiblingIndex((songs ? songs : general).GetSiblingIndex() + 1);
             entry.SetActive(true);
-            sidebarGroup.SetHierarchyDirty();
-            sidebar.GetComponent<FlexLayout>()?.FullRefreshRootLayoutImmediate();
-            bindingTab = button;
-            entry = null;
-            if (songs)
-                ConnectCustomSongs(songs.GetComponent<ButtonNavigatable>());
-        }
-        catch (Exception error)
-        {
-            if (entry)
+            sidebar.SetHierarchyDirty();
+            parent.GetComponent<FlexLayout>()?.FullRefreshRootLayoutImmediate();
+            if (songs && songs.GetComponent<ButtonNavigatable>() is { } other)
             {
-                entry.SetActive(false);
-                UnityObject.Destroy(entry);
+                other.AddOnSelectedListener(leave);
+                other.AddOnSubmitListener(leave);
             }
-            Log.LogWarning($"Could not add Controls to the Settings sidebar: {error.Message}");
+            var manager = settings.GetComponentInParent<MenuManager>(true);
+            if (manager)
+            {
+                playerChanged ??= DelegateSupport.ConvertDelegate<Il2CppSystem.Action<Player, int>>(
+                    new Action<Player, int>((_, _) => UpdatePlayers()));
+                manager.add_PlayerAdded(playerChanged);
+                manager.add_PlayerRemoved(playerChanged);
+                manager.add_PlayerDeviceChanged(playerChanged);
+            }
         }
-        finally
+        catch (Exception e)
         {
-            if (staging)
-                UnityObject.Destroy(staging);
+            if (entry) { entry.SetActive(false); Object.Destroy(entry); }
+            if (preview) Object.Destroy(preview);
+            Warn(e);
         }
+        finally { if (staging) Object.Destroy(staging); }
     }
 
-    // Each plugin owns its own open/close state. Close the other pane through its
-    // normal callbacks so it restores its stock tab and releases its inputs.
-    private static void ConnectCustomSongs(ButtonNavigatable songs)
+    private static void Teardown(SettingsMenu __instance)
     {
-        if (!songs) return;
+        if (!settings || settings.Pointer != __instance.Pointer) return;
+        var manager = settings.GetComponentInParent<MenuManager>(true);
+        if (manager && playerChanged != null)
+        {
+            manager.remove_PlayerAdded(playerChanged);
+            manager.remove_PlayerRemoved(playerChanged);
+            manager.remove_PlayerDeviceChanged(playerChanged);
+        }
+        rows.Clear();
+        settings = null;
+    }
+
+    private static void UpdateTitle(SettingsMenu __instance)
+    {
+        if (!settings || __instance.Pointer != settings.Pointer || !tabText || !title) return;
+        var label = "Controls";
+        if (LocalizationManager.Language?.Code != "en-US" &&
+            LocalizationManager.TryGetLocalizedKey("Menu.BindingsList", out string localized) &&
+            !string.IsNullOrWhiteSpace(localized))
+            label = localized;
+        title.text = tabText.text = label;
+    }
+
+    private static void ShowPreview()
+    {
+        if (!settings || !settings.isActiveAndEnabled || !preview || !tab) return;
         try
         {
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            if (!preview.activeSelf)
             {
-                var menu = assembly.GetType("StageTourCustomSongs.LibraryMenu", false);
-                if (menu == null) continue;
-                var check = AccessTools.PropertyGetter(menu, "IsScanBlockingSettings");
-                var close = AccessTools.DeclaredMethod(menu, "CloseSettingsPane");
-                if (check != null) otherTabBusy = (Func<bool>)check.CreateDelegate(typeof(Func<bool>));
-                if (close != null) closeOtherTab = (Action)close.CreateDelegate(typeof(Action));
-                break;
-            }
+                previous = null;
+                foreach (var pane in new[] { settings._generalSettingsTab, settings._audioSettingsTab,
+                             settings._graphicsSettingsTab, settings._accountSettingsTab, settings._creditsTab })
+                    if (pane && pane.activeSelf) { previous = pane; break; }
 
-            leaveForOtherTab ??= DelegateSupport.ConvertDelegate<UnityAction>(new Action(() =>
-            {
-                if (settings && !captureActive())
-                    LeavePane(settings, restoreStockPane: true);
-            }));
-            songs.AddOnSelectedListener(leaveForOtherTab);
-            songs.AddOnSubmitListener(leaveForOtherTab);
-        }
-        catch (Exception error)
-        {
-            Log.LogWarning($"Could not connect to the optional Custom Songs tab: {error.Message}");
-        }
-    }
-
-    internal static void ShowBindingPane(GameObject pane, bool focus)
-    {
-        if (!pane || !IsSettingsScreenOpen)
-            return;
-        if (!activePane)
-        {
-            previousStockPane = null;
-            foreach (var stock in new[] { settings._generalSettingsTab, settings._audioSettingsTab, settings._graphicsSettingsTab,
-                         settings._accountSettingsTab, settings._creditsTab })
-            {
-                if (!stock || !stock.activeSelf)
-                    continue;
-                previousStockPane ??= stock;
-                stock.SetActive(false);
-            }
-        }
-        else if (activePane.Pointer != pane.Pointer)
-            activePane.SetActive(false);
-
-        activePane = pane;
-        pane.SetActive(true);
-        paneHasInput = false;
-        SelectControlsTab();
-        if (focus)
-            FocusBindingPane();
-    }
-
-    // A direct submit can arrive without the usual pointer hover. Keep the
-    // native sidebar selection aligned with the visible pane in both cases.
-    private static void SelectControlsTab()
-    {
-        if (sidebarGroup && bindingTab && sidebarGroup.SelectedNavigatable?.Pointer != bindingTab.Pointer)
-            sidebarGroup.SelectNavigatable(bindingTab, true, SelectionOrigin.Programmatically);
-    }
-
-    internal static void HideBindingPane(GameObject pane)
-    {
-        if (!pane || !activePane || activePane.Pointer != pane.Pointer)
-            return;
-        SetCaptureLock(false);
-        activePane = null;
-        paneHasInput = false;
-        pane.SetActive(false);
-        if (IsSettingsScreenOpen && previousStockPane)
-            previousStockPane.SetActive(true);
-        previousStockPane = null;
-    }
-
-    internal static void FocusBindingPane()
-    {
-        if (!activePane) return;
-        SelectControlsTab();
-        paneHasInput = true;
-        var group = activePane.GetComponentInChildren<HierarchicalNavGroup>();
-        if (group)
-            group.Focus();
-    }
-
-    internal static void ReturnToBindingTab()
-    {
-        paneHasInput = false;
-        if (sidebarGroup && bindingTab)
-            sidebarGroup.SelectNavigatable(bindingTab, true, SelectionOrigin.Programmatically);
-    }
-
-    internal static void SetCaptureLock(bool locked)
-    {
-        if (locked)
-        {
-            if (!lockedSidebar && sidebarGroup && activePane)
-            {
-                lockedSidebar = sidebarGroup.GetComponent<CanvasGroup>() ?? sidebarGroup.gameObject.AddComponent<CanvasGroup>();
-                sidebarRaycasts = lockedSidebar.blocksRaycasts;
-                lockedSidebar.blocksRaycasts = false;
-                FocusBindingPane();
-            }
-        }
-        else if (lockedSidebar)
-        {
-            lockedSidebar.blocksRaycasts = sidebarRaycasts;
-            lockedSidebar = null;
-        }
-    }
-
-    private static bool AllowStockTabSelection(SettingsMenu __instance) =>
-        !activePane || !captureActive() || !settings || __instance.Pointer != settings.Pointer;
-
-    private static void OnStockTabSelected(SettingsMenu __instance)
-    {
-        if (AllowStockTabSelection(__instance))
-            LeavePane(__instance, restoreStockPane: false);
-    }
-
-    private static bool RouteNavbarBack(PageManager __instance)
-    {
-        if (!activePane || !bindingIsOpen() || !IsSettingsScreenOpen || !__instance.CurrentPage || __instance.CurrentPage.Pointer != settingsPage.Pointer)
-            return true;
-        if (captureActive())
-            return false;
-        if (!inSubpage() && !paneHasInput)
-            return true;
-        back();
-        return false;
-    }
-
-    private static void OnSettingsDisabled(SettingsMenu __instance) => LeavePane(__instance, restoreStockPane: true);
-
-    private static void LeavePane(SettingsMenu instance, bool restoreStockPane)
-    {
-        if (!settings || settings.Pointer != instance.Pointer || !activePane)
-        {
-            if (settings && settings.Pointer == instance.Pointer)
-                closeSettingsPane?.Invoke();
-            return;
-        }
-        var leaving = activePane;
-        var previous = previousStockPane;
-        SetCaptureLock(false);
-        activePane = null;
-        paneHasInput = false;
-        previousStockPane = null;
-        try
-        {
-            leaving.SetActive(false);
-            if (restoreStockPane && previous)
-                previous.SetActive(true);
-            closeSettingsPane?.Invoke();
-        }
-        catch (Exception error)
-        {
-            Log.LogWarning($"Could not close the Controls pane: {error.Message}");
-        }
-    }
-
-    private static void HandleSettingsInput(IntPtr page, int player, IntPtr input, IntPtr method)
-    {
-        var captured = false;
-        try
-        {
-            if (page == IntPtr.Zero || input == IntPtr.Zero || !bindingIsOpen())
-                return;
-            if (!IsSettingsScreenOpen || settingsPage.Pointer != page || !activePane || !activePane.activeInHierarchy)
-                return;
-
-            // MenuInput contains an IL2CPP object reference. The game passes the
-            // unboxed value by reference, so read its action and state from the native struct.
-            var action = (MenuAction)Marshal.ReadByte(input, 0x10);
-            var state = (MenuInputState)Marshal.ReadInt32(input, 0x14);
-            var dialogs = NativeDialogManager;
-            if (dialogs && dialogs.IsDialogOpen)
-                return;
-            if (captureActive())
-            {
-                // The capture reader handles physical input, including Cancel.
-                captured = true;
-                return;
-            }
-            if (action == MenuAction.Red && state == MenuInputState.Press && inSubpage())
-            {
-                captured = true;
-                back();
-                return;
-            }
-            if (!paneHasInput)
-            {
-                var focused = settingsPage._navManager?.FocusedNavGroup;
-                if (sidebarGroup && bindingTab && focused && focused.Pointer == sidebarGroup.Pointer
-                    && sidebarGroup.SelectedNavigatable?.Pointer == bindingTab.Pointer
-                    && action == MenuAction.Right && state == MenuInputState.Press)
+                // If another plugin owns the panel, let the normal tab change
+                // close it. A blocked change must leave that panel untouched.
+                if (!previous)
                 {
-                    captured = true;
-                    FocusBindingPane();
+                    settings.ShowGeneralSettings();
+                    if (!settings._generalSettingsTab.activeSelf) return;
+                    previous = settings._generalSettingsTab;
                 }
-                return;
+                previous.SetActive(false);
+                preview.SetActive(true);
             }
+            UpdatePlayers();
+        }
+        catch (Exception e) { Hide(true); Warn(e); }
+    }
 
-            captured = true;
-            switch (action)
-            {
-                case MenuAction.Left when state == MenuInputState.Press:
-                    if (changeValue == null) ReturnToBindingTab();
-                    else changeValue(-1);
-                    break;
-                case MenuAction.Right when state == MenuInputState.Press:
-                    changeValue?.Invoke(1);
-                    break;
-                case MenuAction.Up when state is MenuInputState.Press or MenuInputState.Repeat:
-                    navigate(-1);
-                    break;
-                case MenuAction.Down when state is MenuInputState.Press or MenuInputState.Repeat:
-                    navigate(1);
-                    break;
-                case MenuAction.Green when state == MenuInputState.Press:
-                    confirm();
-                    break;
-                case MenuAction.Red when state == MenuInputState.Press:
-                    back();
-                    break;
-            }
-        }
-        catch (Exception error)
+    internal static void UpdatePlayers()
+    {
+        if (!settings || !preview || !preview.activeInHierarchy) return;
+        try { RefreshPlayers(); }
+        catch (Exception e)
         {
-            Log.LogWarning($"Could not process Controls menu input: {error.Message}");
-        }
-        finally
-        {
-            if (!captured)
-                originalInput(page, player, input, method);
+            // The shortcut remains usable if the optional summary is unavailable.
+            foreach (var row in rows) if (row.Root) row.Root.gameObject.SetActive(false);
+            Debug.LogWarning("Controls could not read player assignments: " + e.Message);
         }
     }
 
-    private static void OpenBinding(bool focus)
+    // Keep the native header's FlexLayout slot. Its stock heading is too large
+    // for an assignment, so use the Settings subtitle as a compact column label.
+    private sealed class PreviewLine
     {
-        try
+        internal readonly Transform Root;
+        private readonly TMP_Text name, value, player, scheme;
+        private readonly Image icon;
+
+        internal PreviewLine()
         {
-            if (activePane && focus)
-                FocusBindingPane();
-            else if (!activePane && otherTabBusy?.Invoke() != true)
+            Root = Object.Instantiate(rowTemplate, content, false);
+            Root.name = "Controls Assignment";
+            Label(Root).enabled = false;
+            var heading = settings._generalSettingsTab.transform.Find("TitleSection");
+            TMP_Text Column(TextAlignmentOptions alignment, float size)
             {
-                closeOtherTab?.Invoke();
-                openBinding(focus);
+                var label = Label(Object.Instantiate(heading.Find("Subtitle"), Root, false));
+                label.richText = false;
+                label.raycastTarget = false;
+                label.characterSpacing = 0;
+                label.fontSizeMax = label.fontSize = size;
+                label.fontSizeMin = 17;
+                label.enableAutoSizing = true;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                label.alignment = alignment;
+                return label;
+            }
+
+            player = Column(TextAlignmentOptions.MidlineLeft, 21);
+            scheme = Column(TextAlignmentOptions.MidlineRight, 21);
+            name = Column(TextAlignmentOptions.MidlineLeft, 25);
+            value = Column(TextAlignmentOptions.MidlineRight, 25);
+            value.color = name.color = Color.white;
+            icon = Object.Instantiate(heading.Find("Icon"), Root, false).GetComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            Place(icon.rectTransform, .012f, .21f, .065f, .79f);
+            Place(player.rectTransform, .015f, .49f, .54f, .95f);
+            Place(scheme.rectTransform, .55f, .49f, .985f, .95f);
+        }
+
+        private static void Place(RectTransform rect, float left, float bottom, float right, float top)
+        {
+            rect.anchorMin = new Vector2(left, bottom);
+            rect.anchorMax = new Vector2(right, top);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        internal void Show(string left, string right, string heading = null, Sprite action = null)
+        {
+            bool summary = heading != null;
+            player.gameObject.SetActive(summary);
+            scheme.gameObject.SetActive(summary);
+            if (summary)
+            {
+                player.text = heading;
+                scheme.text = Text("Input.ControlScheme", "Control Scheme");
+            }
+            icon.sprite = action;
+            icon.gameObject.SetActive(action);
+            Place(name.rectTransform, action ? .08f : .015f, 0, .54f, summary ? .52f : 1);
+            Place(value.rectTransform, .55f, 0, .985f, summary ? .52f : 1);
+            name.text = left;
+            value.text = right;
+            Root.gameObject.SetActive(true);
+        }
+    }
+
+    private static string Text(string key, string fallback) =>
+        LocalizationManager.TryGetLocalizedKey(key, out string value) && !string.IsNullOrWhiteSpace(value) &&
+        value != key ? value : fallback;
+
+    private static string MapFor(Instrument instrument) => instrument switch
+    {
+        Instrument.FiveFretGuitar or Instrument.FiveFretRhythm => "FiveFretGuitar",
+        Instrument.FourLaneDrums or Instrument.ProDrums => "FourLaneDrums",
+        Instrument.FourLanePad => "FourLaneGamepad",
+        Instrument.FiveLanePad => "FiveLaneGamepad",
+        Instrument.Vocals or Instrument.Harmony => "Vocals",
+        _ => null
+    };
+
+    private static string AssignedControls(InputAction action, InputDevice device, string group)
+    {
+        var labels = new List<string>();
+        var bindings = action.bindings;
+        for (int i = 0; i < bindings.Count; ++i)
+        {
+            var binding = bindings[i];
+            if (binding.isComposite || string.IsNullOrEmpty(binding.effectivePath) ||
+                Array.IndexOf((binding.groups ?? "").Split(';'), group) < 0) continue;
+            var control = InputControlPath.TryFindControl(device, binding.effectivePath, 0);
+            if (control == null || control.device.Pointer != device.Pointer) continue;
+            string label = action.actionMap?.name=="FourLaneDrums" ? Polish.DrumLabel(binding.effectivePath) : null;
+            label ??= control.displayName ?? control.name;
+            if (!string.IsNullOrWhiteSpace(label) && !labels.Contains(label)) labels.Add(label);
+        }
+        return string.Join("   /   ", labels);
+    }
+
+    private static void RefreshPlayers()
+    {
+        var input = GlobalVariables.Input;
+        var players = GlobalVariables.Players?._players;
+        var slots = input?._playerInputs;
+        var active = new List<(int Slot, Profile Profile, PlayerActions Actions)>();
+        for (int i = 0; i < Math.Min(players?.Length ?? 0, slots?.Length ?? 0); i++)
+        {
+            var player = players[i]?.TryCast<LocalPlayer>();
+            if (player?.Profile == null || player.Profile.IsBot) continue;
+            void Add(PlayerActions actions)
+            {
+                if (actions?.CurrentDevice is { added: true, enabled: true })
+                    active.Add((i, player.Profile, actions));
+            }
+            Add(slots[i]?.Item1?._actions);
+            if (input.HasMidiPairing(i)) Add(slots[i]?.Item2?._actions);
+        }
+
+        int used = 0;
+        PreviewLine Next()
+        {
+            if (used == rows.Count) rows.Add(new PreviewLine());
+            return rows[used++];
+        }
+
+        // A maximum of eight native header slots fits above the player panels.
+        // Reserve one per paired device before spending space on its bindings.
+        foreach (var (slot, profile, actions) in active)
+        {
+            var device = actions.CurrentDevice;
+            var token = input.HasMidiPairing(slot) && input.GetPlayerMidiDevice(slot)?.Pointer==device.Pointer
+                ? input.GetPlayerMidiScheme(slot) : input.GetPlayerInputScheme(slot);
+            var scheme = actions.Asset.m_ControlSchemes.FirstOrDefault(s=>s.name==token || s.bindingGroup==token);
+            string label = scheme?.name ?? "";
+            if (scheme is not null && !scheme.bindingGroup.StartsWith("custom-", StringComparison.Ordinal))
+                label = Text("Input.ControlScheme." + scheme.name, scheme.name.Replace(".Default","").Replace(".", " "));
+            var heading = $"P{slot + 1}   ·   {Localize.ToLocalizedName(profile.Instrument)}";
+            Next().Show(device.displayName ?? device.name, label, heading);
+
+            int remaining = Math.Min(5, 8 / active.Count - 1);
+            var mapName = MapFor(profile.Instrument);
+            if (remaining <= 0 || mapName == null || scheme is null) continue;
+            var map = actions.Asset?.FindActionMap(mapName, false);
+            if (map?.m_Actions == null) continue;
+            foreach (var action in map.m_Actions)
+            {
+                var controls = AssignedControls(action, device, scheme.bindingGroup);
+                if (controls.Length == 0) continue;
+                Next().Show(InputActionExtensions.GetLocalizedName(action), controls,
+                    action: InputActionExtensions.GetActionGlyph(action, profile.LeftyFlip));
+                if (--remaining == 0) break;
             }
         }
-        catch (Exception error)
+        while (used < rows.Count) rows[used++].Root.gameObject.SetActive(false);
+        content.GetComponent<HierarchicalNavGroup>()?.SetHierarchyDirty();
+        content.GetComponent<FlexLayout>()?.FullRefreshRootLayoutImmediate();
+    }
+
+    private static void OpenEditor()
+    {
+        if (!settings || !editor || !editor.PageConfig || !settings._page.IsCurrentPage ||
+            settings._page.PageManager.Transitioning || settings._dialogManager.IsDialogOpen) return;
+        try
         {
-            Log.LogWarning($"Could not open the Controls pane: {error.Message}");
+            if (!preview.activeSelf)
+            {
+                sidebar.SelectNavigatable(tab, true, SelectionOrigin.Programmatically);
+                if (!preview.activeSelf) ShowPreview();
+            }
+            if (!preview.activeSelf) return;
+            returning = true;
+            settings._page.PushPage(editor.PageConfig);
+            settings._page.PlaySubmitSound();
         }
+        catch (Exception e) { returning = false; Warn(e); }
+    }
+
+    private static void Hide(bool restore)
+    {
+        if (!preview || !preview.activeSelf) return;
+        preview.SetActive(false);
+        if (restore && previous) previous.SetActive(true);
+        previous = null;
+    }
+
+    private static void StockTab(SettingsMenu __instance)
+    {
+        if (settings && settings.Pointer == __instance.Pointer) Hide(false);
+    }
+
+    private static void Disabled(SettingsMenu __instance)
+    {
+        if (settings && settings.Pointer == __instance.Pointer) Hide(true);
+    }
+
+    private static void Enabled(SettingsMenu __instance)
+    {
+        if (!settings || settings.Pointer != __instance.Pointer || !tab || !returning) return;
+        returning = false;
+        sidebar.SelectNavigatable(tab, true, SelectionOrigin.Programmatically);
+        ShowPreview();
     }
 }

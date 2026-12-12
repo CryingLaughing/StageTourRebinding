@@ -1,4 +1,4 @@
-"""Build a Windows/Thunderstore install archive and an editable source archive."""
+"""Build Rebinding archives and optional FULL installation and loader source ZIPs."""
 import argparse
 import hashlib
 import json
@@ -11,26 +11,46 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 NAME = "StageTourRebinding"
 REPOSITORY = f"https://github.com/CryingLaughing/{NAME}"
-PLUGIN = f"BepInEx/plugins/{NAME}/{NAME}.dll"
+FOLDER = f"BepInEx/plugins/{NAME}/"
+PLUGIN = FOLDER + NAME + ".dll"
 METADATA = ("LICENSE", "README.md", "icon.png", "manifest.json")
-SOURCES = METADATA + (
-    ".gitignore", "BUILD.md", "package_release.py", "Art/draw_pick.py",
-    "Runtime/Build.ps1", "Runtime/BindingMenu.cs", "Runtime/CompilerAttributes.cs",
-    "Runtime/Engine.cs", "Runtime/Layouts.cs", "Runtime/Listen.cs", "Runtime/Model.cs",
-    "Runtime/NativeBindingView.cs", "Runtime/Plugin.cs", "Runtime/SettingsEntry.cs",
-    "docs/images/Controls.jpg", "docs/images/Classic.jpg",
+PUBLIC = METADATA + (
+    ".gitignore", "BUILD.md", "package_release.py", "verify_packages.py", "Art/draw_pick.py",
+    "Runtime/Build.ps1", "docs/images/Controls.jpg", "docs/images/Bindings.jpg",
+    "full_install.py", "docs/FirstInstall.txt",
 )
 
 
-def inputs(plugin):
-    files = {name: (ROOT / name).read_bytes() for name in SOURCES}
+def read_sources():
+    from full_install import read_notices
+
+    # Match the compiler's top-level Runtime/*.cs inputs. Never walk the checkout.
+    runtime = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "Runtime").glob("*.cs"))
+    if "Runtime/Plugin.cs" not in runtime:
+        raise ValueError("Missing Runtime/Plugin.cs")
+    notices, _ = read_notices()
+    files = {f"LoaderNotices/{name}": data for name, data in notices.items()}
+    for name in PUBLIC + tuple(runtime):
+        path = ROOT / name
+        if not path.is_file() or path.resolve() != path:
+            raise ValueError(f"Missing or linked source file: {name}")
+        files[name] = path.read_bytes()
+    return files
+
+
+def validate(files, dll):
     for name, content in files.items():
         if not content:
             raise ValueError(f"Empty file: {name}")
-        if not name.endswith((".jpg", ".png")):
+        if name.endswith(".jpg"):
+            if not content.startswith(b"\xff\xd8\xff") or not content.endswith(b"\xff\xd9"):
+                raise ValueError(f"Invalid JPEG: {name}")
+        elif not name.endswith(".png"):
             text = content.decode("utf-8-sig")
-            if re.search(r"[A-Za-z]:[/\\](?:Users|Games)[/\\]", text, re.IGNORECASE):
+            if re.search(r"[A-Za-z]:[/\\]+(?:Users|Games)[/\\]", text, re.IGNORECASE):
                 raise ValueError(f"Local machine path in {name}")
+            if name.endswith(".cs") and ("TOUR_REBIND_TEST" in text or "StageTourCustomSongs.Smoke" in text):
+                raise ValueError(f"Test code in {name}")
     manifest = json.loads(files["manifest.json"])
     version = manifest["version_number"]
     if not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", version, re.ASCII):
@@ -47,49 +67,91 @@ def inputs(plugin):
         if not any(line.startswith(b"Required Notice:") and notice in line
                    for line in files["LICENSE"].splitlines()):
             raise ValueError(f"Missing attribution for {project}")
+    for suffix in ("MOD-ONLY-Update-win-x64", "FULL-First-Install-Includes-BepInEx-win-x64"):
+        if f"{NAME}-{version}-{suffix}.zip".encode() not in files["README.md"]:
+            raise ValueError(f"Update the {suffix} filename in README.md")
+    for document in ("README.md", "BUILD.md", "docs/FirstInstall.txt"):
+        for notice in ("dotnet-runtime-Windows-LICENSE-MSFT.txt", "Microsoft.DiaSymReader.Native-LICENSE.txt"):
+            if f"{REPOSITORY}/blob/main/LoaderNotices/{notice}".encode() not in files[document]:
+                raise ValueError(f"Missing Microsoft licence link for {notice} in {document}")
 
-    dll = plugin.read_bytes()
-    if plugin.name != NAME + ".dll" or not dll.startswith(b"MZ"):
+    if (len(dll) < 64 or not dll.startswith(b"MZ") or
+            not dll.startswith(b"PE\0\0", struct.unpack_from("<I", dll, 60)[0]) or
+            (NAME + ".dll\0").encode() not in dll):
         raise ValueError("Supply the release build of StageTourRebinding.dll")
+    if b"StageTourCustomSongs.Smoke" in dll or "TOUR_REBIND_TEST".encode("utf-16le") in dll:
+        raise ValueError("Test instrumentation found in the plugin")
     # BepInPlugin stores three consecutive short UTF-8 strings in the assembly.
     fields = ("local.stagetour.rebinding", "Stage Tour Rebinding", version)
     attribute = b"".join(bytes([len(v)]) + v.encode("ascii") for v in fields)
-    declaration = ('[BepInPlugin("' + '", "'.join(fields) + '")]').encode()
-    if attribute not in dll or declaration not in files["Runtime/Plugin.cs"]:
+    declaration = r'\[\s*BepInPlugin\s*\(\s*"' + r'"\s*,\s*"'.join(map(re.escape, fields)) + r'"\s*\)\s*\]'
+    if attribute not in dll or not re.search(declaration, files["Runtime/Plugin.cs"].decode("utf-8-sig")):
         raise ValueError("Plugin ID, name or version differs from the source or manifest")
-    if f"{NAME}-{version}-win-x64.zip".encode() not in files["README.md"]:
-        raise ValueError("Update the download filename in README.md")
-    install = {name: files[name] for name in METADATA}
-    install[PLUGIN] = dll
-    return version, install, files
+    return version
+
+
+def packages(plugin):
+    if plugin.name != NAME + ".dll" or not plugin.is_file() or plugin.is_symlink():
+        raise ValueError("Supply a regular StageTourRebinding.dll")
+    files = read_sources()
+    dll = plugin.read_bytes()
+    version = validate(files, dll)
+    windows = {FOLDER + name: files[name] for name in METADATA}
+    thunderstore = {name: files[name] for name in METADATA}
+    windows[PLUGIN] = thunderstore[PLUGIN] = dll
+    return version, {"MOD-ONLY-Update-win-x64": windows, "source": files, "thunderstore": thunderstore}
+
+
+def verify_zip(path, files):
+    with ZipFile(path) as archive:
+        if archive.namelist() != sorted(files) or any(
+                archive.read(name) != data for name, data in files.items()):
+            raise ValueError(f"Unexpected entries or bytes in {path.name}")
 
 
 def write_zip(target, files):
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
-        staging = Path(folder) / target.name
-        with ZipFile(staging, "w") as archive:
-            for name, data in sorted(files.items()):
-                entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-                entry.create_system = 3
-                entry.external_attr = 0o100644 << 16
-                archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
-        with ZipFile(staging) as archive:
-            if archive.namelist() != sorted(files) or any(
-                    archive.read(name) != data for name, data in files.items()):
-                raise ValueError(f"Could not verify {target.name}")
-        staging.replace(target)
-    print(hashlib.sha256(target.read_bytes()).hexdigest(), target.name)
+    with ZipFile(target, "w") as archive:
+        for name, data in sorted(files.items()):
+            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    verify_zip(target, files)
+
+
+def build(plugin, output):
+    version, release = packages(plugin)
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output) as folder:
+        paths = []
+        for suffix, files in release.items():
+            path = Path(folder) / f"{NAME}-{version}-{suffix}.zip"
+            write_zip(path, files)
+            paths.append(path)
+        for path in paths:
+            target = output / path.name
+            path.replace(target)
+            print(hashlib.sha256(target.read_bytes()).hexdigest(), target.name)
+
+
+def parse_options(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--plugin", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=ROOT / "release")
+    parser.add_argument("--loader", type=Path, help="optional official BepInEx 793 Unity IL2CPP win-x64 ZIP")
+    parser.add_argument("--library-sources", type=Path, help="BepInEx-6.0.0-be.793-Library-Sources.zip")
+    args = parser.parse_args()
+    if bool(args.loader) != bool(args.library_sources):
+        parser.error("Supply --loader and --library-sources together for the FULL package.")
+    return args
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plugin", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=ROOT / "release")
-    args = parser.parse_args()
-    version, install, sources = inputs(args.plugin)
-    for suffix, files in (("win-x64", install), ("source", sources)):
-        write_zip(args.output / f"{NAME}-{version}-{suffix}.zip", files)
+    args = parse_options(__doc__)
+    build(args.plugin, args.output)
+    if args.loader:
+        import full_install
+        full_install.build(args.plugin, args.loader, args.library_sources, args.output)
 
 
 if __name__ == "__main__":

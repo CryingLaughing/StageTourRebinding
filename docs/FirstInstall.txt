@@ -1,0 +1,57 @@
+STAGE TOUR Rebinding for Windows x64
+Copyright (c) 2026 CryingLaughing and STAGE TOUR Rebinding contributors
+https://github.com/CryingLaughing/StageTourRebinding
+
+FIRST INSTALL ONLY
+
+If you already use Custom Songs, Rebinding or BepInEx, download the
+MOD-ONLY update instead. If your game folder already contains winhttp.dll,
+doorstop_config.ini, a dotnet folder or another loader, check your setup
+before proceeding. Do not replace an existing loader.
+
+Before downloading FULL you must read and agree to both Microsoft licences.
+If you do not agree to both, do not download, install, use or redistribute
+this package. Read the terms below and keep the supplied notices.
+
+Microsoft .NET runtime
+https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt
+Microsoft DiaSymReader Native
+https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt
+
+1. Close STAGE TOUR. In Steam, right-click STAGE TOUR, choose Manage,
+   then Browse local files.
+2. Extract the contents of the FULL ZIP into the folder containing
+   StageTour.exe. Keep the folders together. No separate loader download
+   is needed for this package.
+3. Launch through Steam. Give the loader time to prepare the first run.
+   Join with your usual device, then open Settings, Controls and Control
+   Configuration. Start by making a copy of your usual control scheme.
+
+This unofficial mod includes no game files. To uninstall Rebinding, switch
+to a built-in scheme, exit the game and remove only the StageTourRebinding
+folder under BepInEx/plugins. Other mods may still need the loader.
+
+TERMS FOR USE AND REDISTRIBUTION
+
+Each component has its own licence. The Rebinding plugin is available for
+noncommercial use with attribution under PolyForm Noncommercial 1.0.0.
+See BepInEx/plugins/StageTourRebinding/LICENSE for its licence and required
+notices. Its terms apply to the mod alone.
+
+This package includes BepInEx and UnityDoorstop under GNU LGPL 2.1 and
+Il2CppInterop under GNU LGPL 3.0. The licences, credits, third-party
+notices and checksums are under BepInEx/Notices/StageTourLoader/.
+The libraries are separately replaceable with compatible versions. You
+may modify the libraries for your own use and reverse engineer the
+combined work to debug those modifications under the applicable licences.
+Download BepInEx-6.0.0-be.793-Library-Sources.zip from the same release
+as the FULL package at https://github.com/CryingLaughing/StageTourRebinding/releases.
+
+Microsoft components are distributed subject to the applicable terms in
+BepInEx/Notices/StageTourLoader/dotnet-runtime-Windows-LICENSE-MSFT.txt
+and Microsoft.DiaSymReader.Native-LICENSE.txt in the same directory.
+Agreement to those terms is required. Anyone redistributing this package
+must follow all applicable distribution requirements, preserve the
+notices, provide corresponding sources and require their recipients to
+agree to the applicable terms.
+Microsoft privacy statement https://privacy.microsoft.com/privacystatement

@@ -1,34 +1,57 @@
-# Build Stage Tour Rebinding 1.0.0
+# Build STAGE TOUR Rebinding 1.1.0
 
-Use a local Windows x64 copy of Stage Tour build 27266962 with BepInEx 6.0.0-be.793 for Unity IL2CPP. Run it once to create the interop assemblies, then exit. The build reads references from the game's `dotnet`, `BepInEx\core` and `BepInEx\interop` directories. No game or loader binaries are included.
+Use the Windows x64 Steam build **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
 
-## Compile
-
-Use PowerShell from the extracted source directory with the .NET SDK on PATH. The reference build uses SDK 9.0.304 and C# 11. Supply the directory that contains `StageTour.exe` when prompted.
+## Compile in PowerShell
 
 ```powershell
-$game = Read-Host 'Stage Tour game directory'
+$game = Read-Host 'Folder containing StageTour.exe'
 .\Runtime\Build.ps1 -GameRoot $game
 ```
 
-The script uses the SDK's Roslyn compiler and writes `Runtime\StageTourRebinding.dll`. To install it, place that file under `BepInEx\plugins\StageTourRebinding` in the game directory with the game closed. The plugin checks the game's IL2CPP metadata on startup. Review the input maps and menu integration before targeting another version.
+The build reads references from `dotnet`, `BepInEx\core` and `BepInEx\interop` inside that game folder. It compiles only the C# files in `Runtime`. Copy `Runtime\StageTourRebinding.dll` to `BepInEx\plugins\StageTourRebinding\` to try the build. The plugin checks the IL2CPP metadata at startup. Review the native menu callbacks, input layouts and player lifecycle before supporting a different game version.
 
-## Verify in the game
+## Verify the build
 
-1. Start with a keyboard player. Open Settings and hover over **Controls**, **Audio** and **Controls** again. Check the highlighted tab and its pane before clicking.
-2. Match the keyboard scheme and select **Guitar · Lead & Groove**. Preview **Z X C V B**, open Green fret and cancel listening. Apply the preset. Confirm that menu navigation still uses the original inputs.
-3. Relaunch the game and check that the frets and strums persisted. Under **Manage layouts**, confirm **Reset all controls** to restore the defaults.
+Use a disposable test profile. Keep a copy of the original configuration and save files.
+
+1. Open Settings, hover over Controls, then Audio, then Controls. The highlighted tab and its preview should move together. Confirm the tab and try Back, then open it again. Check the same path with keys and a controller.
+2. Select Keyboard, copy its read-only scheme and give it a unique name. Change Guitar → Green Fret from 1 to Z. Check the displayed assignment, exit the editor and confirm that the player is using the copy. During a Quickplay song, check Green with both 1 and Z. The menu’s Confirm action has its own binding.
+3. Exit the game fully. Launch again with the same player and repeat the Quickplay check. Select the original scheme and delete the copy. Relaunch to verify that 1 works again and the deleted entry stays gone.
+4. Try a blank scheme, rename, add an alternate, remove an input, cancel listening, let it time out, and test duplicate names and conflicting bindings. Check that the original preset is intact and menu navigation remains available.
+5. Repeat with two local players using different schemes. Test connecting and reconnecting each supported device. For MIDI, pair a kit, assign pads and pedals, then check simultaneous hits, repeats, light and heavy hits and note releases in a drum part.
+6. Review the loader and game logs. Keep device simulation and physical hardware observations separate in the release notes.
+
+## Package the mod
+
+Use Python 3.12 from the source directory. Keep the version in `Runtime/Plugin.cs`, `manifest.json` and `README.md` consistent. Supply the same plugin binary used for the release checks.
+
+```powershell
+py -3.12 -B .\package_release.py --plugin .\Runtime\StageTourRebinding.dll --output .\release
+py -3.12 -B .\verify_packages.py --plugin .\Runtime\StageTourRebinding.dll --output .\release
+```
+
+Use **MOD-ONLY** to update Rebinding or add it to an existing Custom Songs or BepInEx installation. It installs only under `BepInEx/plugins/StageTourRebinding`. The separate Thunderstore archive has its required metadata at the root. The source ZIP includes the editable code, build instructions, artwork, loader notices and packaging tools. These three ZIPs contain no game or loader binaries.
+
+## Optional FULL package for clean installs
+
+**Before downloading FULL, you must read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL. Review the [first-install and redistribution terms](docs/FirstInstall.txt) before packaging. Only use FULL in a game folder without an existing loader.
+
+Save the original [BepInEx #793 Windows x64 Unity IL2CPP ZIP](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip) and `BepInEx-6.0.0-be.793-Library-Sources.zip` from the matching [Rebinding release](https://github.com/CryingLaughing/StageTourRebinding/releases) in a separate `inputs` directory. Leave both archives zipped. The loader SHA-256 is `5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4`.
+
+```powershell
+$options = @(
+    '--plugin', '.\Runtime\StageTourRebinding.dll',
+    '--output', '.\release',
+    '--loader', '.\inputs\BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip',
+    '--library-sources', '.\inputs\BepInEx-6.0.0-be.793-Library-Sources.zip'
+)
+py -3.12 -B .\package_release.py @options
+py -3.12 -B .\verify_packages.py @options
+```
+
+These commands run offline. They build and check all five archives, including the FULL ZIP and its companion library sources. The FULL ZIP preserves the original loader files, adds the same MOD-ONLY payload and includes `STAGE-TOUR-REBINDING-FIRST-INSTALL.txt` and `BepInEx/Notices/StageTourLoader/`. The companion provides build instructions and a checksum list for the source files. Distribute it on the same release as FULL. Keep both Microsoft licence links and the requirement to agree to both terms visible before the FULL download.
 
 ## Artwork
 
-`Art\draw_pick.py` renders the RM pick with Python 3.12 and Pillow 13. Running it writes a 256 px package icon, 1024 px master and multi-size Windows icon beside the script. The runtime has no Python dependency.
-
-## Package a tested build
-
-Keep the plugin version in `Runtime/Plugin.cs`, the package version in `manifest.json` and the documentation in sync. Use Python 3.12 to package the tested DLL after compiling it.
-
-```powershell
-py -3.12 .\package_release.py --plugin .\Runtime\StageTourRebinding.dll
-```
-
-The script checks the manifest, icon, embedded version and attribution, then verifies the contents of the Windows and source ZIPs in `release`. The Windows ZIP doubles as the Thunderstore package. It contains the plugin, manifest, icon, README and licence. BepInEx is installed separately.
+`Art/draw_pick.py` uses Python 3.12 and Pillow 13 to render the RM pick at 256 and 1024 pixels and as a Windows icon. The plugin has no Python dependency.
