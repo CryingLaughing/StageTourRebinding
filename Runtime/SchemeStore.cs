@@ -162,6 +162,14 @@ internal static class SchemeStore
         if(selection is not null)choices[device.deviceId]=(device,selection.bindingGroup);
     }
 
+    internal static void CheckDevice(BindingsPage page)
+    {
+        if(!page||page.SelectedDevice==null||page._supportedSchemes==null)return;
+        var current=Selected(page);
+        if(current is not null&&!page._supportedSchemes.Any(s=>s.bindingGroup==current.bindingGroup))
+            ShowActive(page,page.SelectedDevice);
+    }
+
     static void ShowActive(BindingsPage __instance,InputDevice __0)
     {
         if(__0==null||!__0.added||__instance._supportedSchemes==null)return;
@@ -178,8 +186,19 @@ internal static class SchemeStore
             var selected=__instance._supportedSchemes.FirstOrDefault(c=>c.name==token||c.bindingGroup==token);
             if(selected is not null&&Selected(__instance)?.bindingGroup!=selected.bindingGroup)
                 __instance.SetControlScheme(selected);
-            return;
+            if(selected is not null)return;
+            break;
         }
+        // An unpaired device has no player scheme to restore. The native
+        // picker can retain the previous device's selection across a switch.
+        var options=__instance._supportedSchemes;
+        var current=Selected(__instance)?.bindingGroup;
+        var next=choices.TryGetValue(__0.deviceId,out var choice) && choice.device.Pointer==__0.Pointer
+            ? options.FirstOrDefault(c=>c.bindingGroup==choice.group) : null;
+        if(next is null&&options.Any(c=>c.bindingGroup==current))return;
+        next??=options.FirstOrDefault(c=>c.name.EndsWith(".Default",StringComparison.Ordinal))
+            ?? options.FirstOrDefault(c=>!Scheme.Custom(c.bindingGroup)) ?? options.FirstOrDefault();
+        if(next is not null&&current!=next.bindingGroup)__instance.SetControlScheme(next);
     }
 
     // Add New Scheme supplies a bare layout ("Keyboard") where the native

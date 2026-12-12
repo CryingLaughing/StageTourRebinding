@@ -36,9 +36,11 @@ Launch through Steam and allow extra time for the loader’s first run. Join wit
 
 ## Change your first binding
 
+The player badge shows who owns the device. On **Manually Select**, highlight a device to see its picture. When the editor opens, check the device and scheme at the top. The blue tab marks the active instrument or menu. The white outline shows what you can select next.
+
 1. Join with your device. Open **Settings → Controls → Control Configuration**. Press a button on the device you want to edit, or use **Manually Select**.
 2. Select **Change Control Scheme** and choose the layout you use. Choose **Edit Control Scheme → Create Copy** to keep the original intact. Give the copy a name you’ll recognise.
-3. Choose **Guitar** for Lead or Groove. Highlight the key beneath **Green Fret**, choose **Edit**, then press **Z**. Repeat for any other frets and strum directions. Menu buttons have their own section.
+3. Choose **Guitar** for Lead or Groove. Highlight the key to the right of **Green Fret**, choose **Edit**, then press **Z**. Repeat for any other frets and strum directions. Menu buttons have their own section.
 4. Go **Back** to Settings and check the active scheme. Open Quickplay and try your new controls in a song.
 
 Select an action to add another input. Select an existing key or button to edit or remove just that assignment. If you choose a control that is already in use, you can cancel, keep both assignments or swap them when the two inputs can be exchanged. **Add New Scheme** starts with a blank layout. The mod restores any missing essential menu inputs when you leave.

@@ -56,9 +56,17 @@ internal static class Polish
         refreshed=__instance;
         layoutFrame=Time.frameCount+2;
     }
+    // Native scrolling recycles both kinds of row. The IL2CPP list provider
+    // may inline Initialize, so invalidate the visible group on a pool change.
+    static void Recycled(BindingsList __instance)
+    {
+        refreshed=__instance;
+        layoutFrame=Time.frameCount;
+    }
 
     internal static void Tick()
     {
+        ControlsArt.Tick();
         if(listening is not null&&Time.frameCount>=hintFrame)
         {
             var page=listening;
@@ -85,16 +93,23 @@ internal static class Polish
         var list=refreshed;
         refreshed=null;
         if(!list||!list.isActiveAndEnabled)return;
+        SchemeStore.CheckDevice(list._page);
+        ControlsArt.Page(list._page);
+        foreach(var row in list.GetComponentsInChildren<ActionNavItem>(false))ControlsArt.ActionRow(row);
         foreach(var row in list.GetComponentsInChildren<BindingNavItem>(false))Row(row);
     }
 
     internal static void Install(Harmony patches)
     {
+        ControlsArt.Install(patches);
         foreach(var type in new[]{typeof(ControlSchemePanelMenu),typeof(MidiControlSchemePanelMenu)})
             patches.Patch(AccessTools.DeclaredMethod(type,"OnRefresh"),
                 postfix:new HarmonyMethod(typeof(Polish),nameof(PlayerPanel)));
         patches.Patch(AccessTools.Method(typeof(BindingsList), nameof(BindingsList.Refresh)),
             postfix: new HarmonyMethod(typeof(Polish), nameof(Updated)));
+        patches.Patch(AccessTools.Method(typeof(BindingsList),
+            nameof(BindingsList.RebirthClient_Common_Menu_IDynamicNavProvider_InitializeListItemAt)),
+            postfix: new HarmonyMethod(typeof(Polish), nameof(Recycled)));
         patches.Patch(AccessTools.Method(typeof(BindingsPage), nameof(BindingsPage.OnEnable)),
             postfix: new HarmonyMethod(typeof(Polish), nameof(Title)));
         patches.Patch(AccessTools.Method(typeof(BindingsPage), nameof(BindingsPage.StartRebindOperation)),
@@ -110,6 +125,7 @@ internal static class Polish
 
     private static void Title(BindingsPage __instance)
     {
+        ControlsArt.Page(__instance);
         var container = __instance.transform.Find("MenuBase/Title Container");
         if (!container) return;
         var title = container.Find("Title")?.GetComponent<TMP_Text>();
@@ -138,8 +154,10 @@ internal static class Polish
         var page = __instance._page;
         if (!label || !page) return;
         var device = page.SelectedDevice?.layout;
+        ControlsArt.Binding(__instance);
         if (device == "Keyboard")
         {
+            if (ControlsArt.Key(__instance)) return;
             // A keyboard glyph can itself be text. Leave the ordinary label
             // intact if the glyph is hidden, an image or an abbreviation.
             var icon = __instance._icon;

@@ -254,13 +254,16 @@ internal static class SettingsEntry
     {
         internal readonly Transform Root;
         private readonly TMP_Text name, value, player, scheme;
-        private readonly Image icon;
+        private readonly Image icon, badge, instrument, keycap;
 
         internal PreviewLine()
         {
             Root = Object.Instantiate(rowTemplate, content, false);
             Root.name = "Controls Assignment";
             Label(Root).enabled = false;
+            badge = ControlsArt.Picture(Root,"Player",null);
+            instrument = ControlsArt.Picture(Root,"Instrument",null);
+            keycap = ControlsArt.Picture(Root,"Key",ControlsArt.KeySprite);
             var heading = settings._generalSettingsTab.transform.Find("TitleSection");
             TMP_Text Column(TextAlignmentOptions alignment, float size)
             {
@@ -297,7 +300,8 @@ internal static class SettingsEntry
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        internal void Show(string left, string right, string heading = null, Sprite action = null)
+        internal void Show(string left, string right, string heading = null, Sprite action = null,
+            int slot = -1, Sprite emblem = null, bool keyboard = false, bool compact = false)
         {
             bool summary = heading != null;
             player.gameObject.SetActive(summary);
@@ -307,10 +311,25 @@ internal static class SettingsEntry
                 player.text = heading;
                 scheme.text = Text("Input.ControlScheme", "Control Scheme");
             }
+            badge.sprite = ControlsArt.Badge(slot);
+            badge.enabled = badge.sprite;
+            instrument.sprite = emblem;
+            instrument.enabled = emblem;
+            Place(badge.rectTransform,.011f,.12f,.068f,.88f);
+            Place(instrument.rectTransform,.074f,.08f,.139f,.92f);
+            Place(player.rectTransform, badge.enabled ? .154f : .015f,.49f,.6f,.99f);
             icon.sprite = action;
             icon.gameObject.SetActive(action);
-            Place(name.rectTransform, action ? .08f : .015f, 0, .54f, summary ? .52f : 1);
-            Place(value.rectTransform, .55f, 0, .985f, summary ? .52f : 1);
+            float end = compact ? .635f : .985f;
+            keycap.enabled = keyboard && keycap.sprite && right.Length <= 4;
+            keycap.preserveAspect=false;
+            float keyWidth = Math.Max(.05f,.022f+right.Length*.015f);
+            Place(keycap.rectTransform,end-keyWidth,.18f,end,.82f);
+            Place(name.rectTransform, summary && badge.enabled ? .154f : action ? .08f : .015f, 0,
+                compact ? .377f : .545f, summary ? .52f : 1);
+            value.color=keycap.enabled ? new Color(.05f,.055f,.095f) : Color.white;
+            value.alignment=keycap.enabled ? TextAlignmentOptions.Midline : TextAlignmentOptions.MidlineRight;
+            Place(value.rectTransform,keycap.enabled ? end-keyWidth : compact ? .38f : .55f,0,end,summary ? .52f : 1);
             name.text = left;
             value.text = right;
             Root.gameObject.SetActive(true);
@@ -351,6 +370,7 @@ internal static class SettingsEntry
 
     private static void RefreshPlayers()
     {
+        ControlsArt.Prepare(settings.transform.parent);
         var input = GlobalVariables.Input;
         var players = GlobalVariables.Players?._players;
         var slots = input?._playerInputs;
@@ -369,6 +389,11 @@ internal static class SettingsEntry
         }
 
         int used = 0;
+        var hero = active.Count==1 ? ControlsArt.InstrumentArt(active[0].Profile.Instrument,active[0].Actions.CurrentDevice) : null;
+        var illustration = ControlsArt.Picture(preview.transform.Find("Viewport"),"Player Instrument",hero);
+        illustration.rectTransform.anchorMin = new Vector2(.67f,.36f);
+        illustration.rectTransform.anchorMax = new Vector2(.966f,.78f);
+        illustration.rectTransform.offsetMin = illustration.rectTransform.offsetMax = Vector2.zero;
         PreviewLine Next()
         {
             if (used == rows.Count) rows.Add(new PreviewLine());
@@ -386,8 +411,10 @@ internal static class SettingsEntry
             string label = scheme?.name ?? "";
             if (scheme is not null && !scheme.bindingGroup.StartsWith("custom-", StringComparison.Ordinal))
                 label = Text("Input.ControlScheme." + scheme.name, scheme.name.Replace(".Default","").Replace(".", " "));
-            var heading = $"P{slot + 1}   ·   {Localize.ToLocalizedName(profile.Instrument)}";
-            Next().Show(device.displayName ?? device.name, label, heading);
+            var heading = Localize.ToLocalizedName(profile.Instrument);
+            if (!ControlsArt.Badge(slot)) heading = $"P{slot + 1}   ·   {heading}";
+            Next().Show(device.displayName ?? device.name, label, heading,
+                slot:slot,emblem:ControlsArt.InstrumentBadge(profile.Instrument));
 
             int remaining = Math.Min(5, 8 / active.Count - 1);
             var mapName = MapFor(profile.Instrument);
@@ -399,7 +426,8 @@ internal static class SettingsEntry
                 var controls = AssignedControls(action, device, scheme.bindingGroup);
                 if (controls.Length == 0) continue;
                 Next().Show(InputActionExtensions.GetLocalizedName(action), controls,
-                    action: InputActionExtensions.GetActionGlyph(action, profile.LeftyFlip));
+                    action: InputActionExtensions.GetActionGlyph(action, profile.LeftyFlip),
+                    keyboard: device.layout=="Keyboard", compact:hero);
                 if (--remaining == 0) break;
             }
         }
