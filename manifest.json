@@ -1,0 +1,7 @@
+{
+  "name": "StageTourRebinding",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/CryingLaughing/StageTourRebinding",
+  "description": "Rebind keyboard, controller, guitar, drum and MIDI inputs in STAGE TOUR. Try PS2 and keyboard presets, add alternate inputs and save three layouts.",
+  "dependencies": []
+}

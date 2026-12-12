@@ -1,0 +1,16 @@
+*.dll
+*.pdb
+*.zip
+*.log
+bin/
+obj/
+.vs/
+__pycache__/
+*.pyc
+/BepInEx/
+/StageTour_Data/
+/OfflineData/
+/release/
+/Art/icon.png
+/Art/pick-1024.png
+/Art/StageTourRebinding.ico
