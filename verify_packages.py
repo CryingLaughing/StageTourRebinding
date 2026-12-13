@@ -23,10 +23,13 @@ def must_reject(check, *args):
 def negative_tests(files, dll, scratch):
     # Alter only in-memory copies and a temporary ZIP.
     manifest = json.loads(files["manifest.json"])
+    current_tag = f"/releases/download/v{manifest['version_number']}/".encode()
     manifest["version_number"] += ".0"
     for name, bad in (
         ("manifest.json", json.dumps(manifest).encode()),
         ("README.md", b"Outdated filename"),
+        ("README.md", files["README.md"].replace(current_tag, b"/releases/download/invalid/")),
+        ("README.md", files["README.md"].replace(b"read and agree to both Microsoft licences", b"")),
         ("README.md", files["README.md"].replace(b"Microsoft.DiaSymReader.Native-LICENSE.txt", b"removed")),
         ("LICENSE", files["LICENSE"].replace(b"StageTourCustomSongs", b"Missing")),
         ("icon.png", b"invalid"),
@@ -57,6 +60,7 @@ def verify(plugin, output):
         "BUILD.md", ".gitignore", "Art/draw_pick.py", "package_release.py", "verify_packages.py",
         "Runtime/Build.ps1", "docs/images/Bindings.jpg", "docs/images/Controls.jpg",
         "docs/PlayerGuide.md", "docs/images/DualSense.png", "docs/images/MIDI.png", "docs/images/Two-players.png",
+        "docs/images/Download-FULL.png", "docs/images/Download-MOD-ONLY.png",
         "full_install.py", "docs/FirstInstall.txt",
     } | {f"Runtime/{p.name}" for p in (release.ROOT / "Runtime").glob("*.cs")}
     sources.update(f"LoaderNotices/{p.name}" for p in (release.ROOT / "LoaderNotices").iterdir())

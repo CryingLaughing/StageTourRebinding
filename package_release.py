@@ -18,6 +18,7 @@ PUBLIC = METADATA + (
     ".gitignore", "BUILD.md", "package_release.py", "verify_packages.py", "Art/draw_pick.py",
     "Runtime/Build.ps1", "docs/images/Controls.jpg", "docs/images/Bindings.jpg",
     "docs/PlayerGuide.md", "docs/images/DualSense.png", "docs/images/MIDI.png", "docs/images/Two-players.png",
+    "docs/images/Download-FULL.png", "docs/images/Download-MOD-ONLY.png",
     "full_install.py", "docs/FirstInstall.txt",
 )
 
@@ -68,9 +69,18 @@ def validate(files, dll):
         if not any(line.startswith(b"Required Notice:") and notice in line
                    for line in files["LICENSE"].splitlines()):
             raise ValueError(f"Missing attribution for {project}")
-    for suffix in ("MOD-ONLY-Update-win-x64", "FULL-First-Install-Includes-BepInEx-win-x64"):
-        if f"{NAME}-{version}-{suffix}.zip".encode() not in files["README.md"]:
-            raise ValueError(f"Update the {suffix} filename in README.md")
+    readme = files["README.md"].decode("utf-8-sig")
+    prefix = f"{REPOSITORY}/releases/download/v{version}/{NAME}-{version}-"
+    full = prefix + "FULL-First-Install-Includes-BepInEx-win-x64.zip"
+    update = prefix + "MOD-ONLY-Update-win-x64.zip"
+    for url in (full, update):
+        if f"]({url})" not in readme:
+            raise ValueError(f"Missing or outdated Windows download in README.md: {url}")
+    before_full = readme.split(full, 1)[0]
+    for condition in ("read and agree to both Microsoft licences", "docs/FirstInstall.txt",
+                      "dotnet-runtime-Windows-LICENSE-MSFT.txt", "Microsoft.DiaSymReader.Native-LICENSE.txt"):
+        if condition not in before_full:
+            raise ValueError(f"Missing before the FULL download in README.md: {condition}")
     for document in ("README.md", "BUILD.md", "docs/FirstInstall.txt"):
         for notice in ("dotnet-runtime-Windows-LICENSE-MSFT.txt", "Microsoft.DiaSymReader.Native-LICENSE.txt"):
             if f"{REPOSITORY}/blob/main/LoaderNotices/{notice}".encode() not in files[document]:
