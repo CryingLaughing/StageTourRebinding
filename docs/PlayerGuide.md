@@ -12,7 +12,7 @@ I’ve brought back STAGE TOUR’s own **Control Configuration** screen. You can
 *I called my copy Encore and moved Green Fret from 1 to Z. The blue tab shows which controls I’m editing. The white outline shows what I’ve selected.*
 
 ## Install on Windows
-Rebinding 1.1.0 is for STAGE TOUR on Steam, Windows x64, build 27266962. Open [**the latest release on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) and choose **one ZIP**.
+This guide covers STAGE TOUR on Steam (Windows x64, build 27266962). Open [**the latest release on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) and choose **one ZIP**.
 
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this one even if it’s your first time adding Rebinding to Custom Songs.
 - **FULL – First Install** if this is your first mod and you have no loader. It includes BepInEx. You only need FULL once across both mods.
@@ -51,8 +51,6 @@ Press a button on the device you want to change, or choose **Manually Select** a
 ![two local players](images/Two-players.png)
 
 *Player 1 is using Encore on keyboard. Player 2 still has the default gamepad layout.*
-
-**Updating from 1.0?** Look under **Change Control Scheme** for **Imported** or **Layout 1–3**. Select the copy you want and go Back. Your original files stay in place.
 
 ## Drums and MIDI
 Pick the device your kit uses in STAGE TOUR. For MIDI, choose the MIDI drum scheme and make a copy. Open **Drums**, select the assignment beside the drum or cymbal and choose **Edit**. Hit the pad or press the pedal when the game starts listening.

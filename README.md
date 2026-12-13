@@ -2,7 +2,7 @@
 
 # STAGE TOUR Rebinding
 
-[Choose your download](#install-on-windows) · [Illustrated player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Report a problem](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md)
+[Choose your download](#install-on-windows) · [Illustrated player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam quick start](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a problem](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md)
 
 Open **Settings → Controls → Control Configuration** to change your keyboard, controller, guitar or drum inputs. The mod restores STAGE TOUR’s built-in editor and connects the schemes you make there to the controls used in songs.
 
@@ -31,8 +31,6 @@ For a separate loader installation on a clean game, use the [official BepInEx #7
 ### Start playing
 
 Launch through Steam and allow extra time for the loader’s first run. Join with your device and open **Settings → Controls**. If the tab is missing, check that you have exactly one copy of `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` under the folder containing `StageTour.exe`.
-
-**Coming from v1.0?** The first time you run the new editor, compatible layouts appear under **Change Control Scheme** as **Imported** or **Layout 1–3** copies. Select the copy you want and go Back. The original files stay in place. If an older layout is missing, check `BepInEx\LogOutput.log` for an import warning.
 
 ## Change your first binding
 
