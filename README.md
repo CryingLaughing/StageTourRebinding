@@ -1,4 +1,4 @@
-# <img align="absmiddle" width="56" src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/icon.png" alt="Orange RM guitar pick"> STAGE TOUR Rebinding
+# ![STAGE TOUR Rebinding](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/rebinding.png)
 
 Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings → Controls** and save a layout for each player.
 
