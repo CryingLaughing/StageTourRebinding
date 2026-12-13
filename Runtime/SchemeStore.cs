@@ -157,8 +157,8 @@ internal static class SchemeStore
     static void Remember(BindingsPage __instance)
     {
         var device=__instance.SelectedDevice;
-        var selection=Selected(__instance);
         if(device==null||!device.added)return;
+        var selection=Selected(__instance);
         if(selection is not null)choices[device.deviceId]=(device,selection.bindingGroup);
     }
 

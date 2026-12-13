@@ -1,4 +1,4 @@
-# Build STAGE TOUR Rebinding 1.1.0
+# Build STAGE TOUR Rebinding 1.2.0
 
 Use the Windows x64 Steam build **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
 
@@ -15,12 +15,16 @@ The build reads references from `dotnet`, `BepInEx\core` and `BepInEx\interop` i
 
 Use a disposable test profile. Keep a copy of the original configuration and save files.
 
-1. Open Settings, hover over Controls, then Audio, then Controls. The highlighted tab and its preview should move together. Confirm the tab and try Back, then open it again. Check the same path with keys and a controller.
-2. Select Keyboard, copy its read-only scheme and give it a unique name. Change Guitar → Green Fret from 1 to Z. Check the displayed assignment, exit the editor and confirm that the player is using the copy. During a Quickplay song, check Green with both 1 and Z. The menu’s Confirm action has its own binding.
+1. Open Settings, hover over Controls, then Audio, then Controls. The highlighted tab and its preview should move together. Confirm the tab, check that focus moves to Control Configuration and try both options with a mouse, keyboard and controller.
+2. Open Control Configuration. Select Keyboard, copy its read-only scheme and give it a unique name. Change Guitar → Green Fret from 1 to Z. Check the displayed assignment, exit the editor and confirm that the player is using the copy. During a Quickplay song, check Green with both 1 and Z. The menu’s Confirm action has its own binding.
 3. Exit the game fully. Launch again with the same player and repeat the Quickplay check. Select the original scheme and delete the copy. Relaunch to verify that 1 works again and the deleted entry stays gone.
 4. Try a blank scheme, rename, add an alternate, remove an input, cancel listening, let it time out, and test duplicate names and conflicting bindings. Check that the original preset is intact and menu navigation remains available.
 5. Repeat with two local players using different schemes. Test connecting and reconnecting each supported device. For MIDI, pair a kit, assign pads and pedals, then check simultaneous hits, repeats, light and heavy hits and note releases in a drum part.
-6. Review the loader and game logs. Keep device simulation and physical hardware observations separate in the release notes.
+6. Open Instrument Calibration. Rename a joined device, adjust its timing manually and test Cancel and Save timing. Check the guided test separately. Relaunch, swap players and confirm the timing follows the device. Test two indistinguishable devices with different timings by choosing a saved name and pressing a button on the matching device.
+7. Compare the live engine’s `InputOffset.ToSeconds()` and the highway’s `InputOffsetSetting` with the expected milliseconds divided by 1,000. Check that saving 0 ms overrides a nonzero player value. Choose Use player timing and verify that the original value returns. Confirm the player’s saved calibration stays intact.
+8. Review the loader and game logs. Keep device simulation and physical hardware observations separate in the release notes.
+
+The four-player **All Star** Quickplay check used simulated devices. The engine and highway agreed for keyboard (37 ms), five-fret guitar (23 ms), Pro Drums using the player’s own setting (17 ms) and a MIDI kit paired to a gamepad (11 ms). The test verified the applied offsets and preserved the original profile values. It did not measure physical device latency.
 
 ## Package the mod
 

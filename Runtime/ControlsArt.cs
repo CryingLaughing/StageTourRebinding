@@ -114,7 +114,7 @@ internal static class ControlsArt
         Instrument.Vocals or Instrument.Harmony => "Vocal Tutorial_Mic",
         Instrument.FourLanePad or Instrument.FiveLanePad => Xbox,
         _ => null }) };
-    static Sprite DeviceArt(InputDevice device)
+    internal static Sprite DeviceArt(InputDevice device)
     {
         if(device==null)return null;
         var info=(device.layout+" "+device.displayName+" "+device.name).ToLowerInvariant();

@@ -1,7 +1,7 @@
 {
   "name": "StageTourRebinding",
-  "version_number": "1.1.0",
+  "version_number": "1.2.0",
   "website_url": "https://github.com/CryingLaughing/StageTourRebinding",
-  "description": "Restore STAGE TOUR's Control Configuration editor. Copy a scheme and rebind your keyboard, controller, guitar, drums or MIDI device in Settings.",
+  "description": "Rebind your keyboard, controller, guitar, drums or MIDI pads in STAGE TOUR's Settings. Save layouts for each player and calibrate each instrument for everyone who uses it, including guests.",
   "dependencies": []
 }

@@ -27,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace TourKeys;
 
-internal static class SettingsEntry
+internal static partial class SettingsEntry
 {
     internal const string EntryName = "Stage Tour Controls Settings Tab";
     internal const string PaneName = "Stage Tour Controls Preview";
@@ -64,6 +64,7 @@ internal static class SettingsEntry
             After("OnLanguageChanged", nameof(UpdateTitle));
             After("OnDestroy", nameof(Teardown));
             After("Start", nameof(AddTab));
+            InstallInstruments(patches);
         }
         catch (Exception e) { Warn(e); }
     }
@@ -73,7 +74,7 @@ internal static class SettingsEntry
 
     // Retain the stock look and navigation, replacing all template actions
     // before a clone is activated. The originals must never run on this tab.
-    private static ButtonNavigatable ButtonFor(Transform root)
+    private static ButtonNavigatable ButtonFor(Transform root, UnityAction action)
     {
         var button = root.GetComponent<ButtonNavigatable>();
         var component = root.GetComponent<ButtonComponent>();
@@ -82,7 +83,7 @@ internal static class SettingsEntry
         button._onPlayerSubmit = new UnityEvent<Player>();
         button._onHoldSubmit = new UnityEvent<Player>();
         button._onSelected = new UnityEvent();
-        button.AddOnSubmitListener(submit);
+        button.AddOnSubmitListener(action);
         return button;
     }
 
@@ -121,7 +122,7 @@ internal static class SettingsEntry
             entry = Object.Instantiate(general.gameObject, staging.transform, false);
             entry.SetActive(false);
             entry.name = EntryName;
-            tab = ButtonFor(entry.transform);
+            tab = ButtonFor(entry.transform, Click(FocusControls));
             tab.AddOnSelectedListener(select);
             tabText = Label(entry.transform.Find("ButtonText"));
             tabText.fontSizeMax = tabText.fontSize;
@@ -138,8 +139,12 @@ internal static class SettingsEntry
             var heading = Object.Instantiate(source.Find("TitleSection"), preview.transform, false);
             heading.name = "Controls Title";
             title = Label(heading.Find("Title"));
-            heading.Find("Subtitle").GetComponent<LocalizeText>()._localizationKey =
-                "Menu.BindingsList.SelectInputDevice.Description";
+            subtitle = Label(heading.Find("Subtitle"));
+            subtitle.richText=false;
+            subtitle.fontSizeMax=subtitle.fontSize;
+            subtitle.fontSizeMin=16;
+            subtitle.enableAutoSizing=true;
+            subtitle.text=ControlsHint;
             UpdateTitle(settings);
 
             content = preview.transform.Find("Viewport/Content");
@@ -149,8 +154,9 @@ internal static class SettingsEntry
             if (!rowTemplate) throw new InvalidOperationException("Missing Settings header.");
             var launch = Object.Instantiate(stock.Find("CalibrateButton"), content, false);
             launch.name = "Control Configuration";
-            ButtonFor(launch);
+            configure = ButtonFor(launch,submit);
             launch.Find("Text").GetComponent<LocalizeText>()._localizationKey = "Menu.SplashScreen.ControlConfiguration";
+            SetupInstruments(stock);
 
             preview.transform.SetParent(settings._generalSettingsTab.transform.parent, false);
             entry.transform.SetParent(parent, false);
@@ -194,6 +200,7 @@ internal static class SettingsEntry
             manager.remove_PlayerDeviceChanged(playerChanged);
         }
         rows.Clear();
+        ResetInstruments();
         settings = null;
     }
 
@@ -205,7 +212,8 @@ internal static class SettingsEntry
             LocalizationManager.TryGetLocalizedKey("Menu.BindingsList", out string localized) &&
             !string.IsNullOrWhiteSpace(localized))
             label = localized;
-        title.text = tabText.text = label;
+        tabText.text = label;
+        if(screen==ScreenMode.Controls) title.text=label;
     }
 
     private static void ShowPreview()
@@ -239,7 +247,11 @@ internal static class SettingsEntry
     internal static void UpdatePlayers()
     {
         if (!settings || !preview || !preview.activeInHierarchy) return;
-        try { RefreshPlayers(); }
+        try
+        {
+            if(screen==ScreenMode.Controls) RefreshPlayers();
+            else redraw=true;
+        }
         catch (Exception e)
         {
             // The shortcut remains usable if the optional summary is unavailable.
@@ -301,7 +313,7 @@ internal static class SettingsEntry
         }
 
         internal void Show(string left, string right, string heading = null, Sprite action = null,
-            int slot = -1, Sprite emblem = null, bool keyboard = false, bool compact = false)
+            int slot = -1, Sprite emblem = null, bool keyboard = false, bool compact = false, string caption=null)
         {
             bool summary = heading != null;
             player.gameObject.SetActive(summary);
@@ -309,7 +321,7 @@ internal static class SettingsEntry
             if (summary)
             {
                 player.text = heading;
-                scheme.text = Text("Input.ControlScheme", "Control Scheme");
+                scheme.text = caption ?? Text("Input.ControlScheme", "Control Scheme");
             }
             badge.sprite = ControlsArt.Badge(slot);
             badge.enabled = badge.sprite;
@@ -400,7 +412,7 @@ internal static class SettingsEntry
             return rows[used++];
         }
 
-        // A maximum of eight native header slots fits above the player panels.
+        // Two action buttons leave seven full rows above the player panels.
         // Reserve one per paired device before spending space on its bindings.
         foreach (var (slot, profile, actions) in active)
         {
@@ -413,10 +425,10 @@ internal static class SettingsEntry
                 label = Text("Input.ControlScheme." + scheme.name, scheme.name.Replace(".Default","").Replace(".", " "));
             var heading = Localize.ToLocalizedName(profile.Instrument);
             if (!ControlsArt.Badge(slot)) heading = $"P{slot + 1}   ·   {heading}";
-            Next().Show(device.displayName ?? device.name, label, heading,
+            Next().Show(InstrumentStore.Name(device) ?? device.displayName ?? device.name, label, heading,
                 slot:slot,emblem:ControlsArt.InstrumentBadge(profile.Instrument));
 
-            int remaining = Math.Min(5, 8 / active.Count - 1);
+            int remaining = Math.Min(5, 7 / active.Count - 1);
             var mapName = MapFor(profile.Instrument);
             if (remaining <= 0 || mapName == null || scheme is null) continue;
             var map = actions.Asset?.FindActionMap(mapName, false);
@@ -459,6 +471,7 @@ internal static class SettingsEntry
     {
         if (!preview || !preview.activeSelf) return;
         preview.SetActive(false);
+        CloseInstruments();
         if (restore && previous) previous.SetActive(true);
         previous = null;
     }
@@ -479,5 +492,6 @@ internal static class SettingsEntry
         returning = false;
         sidebar.SelectNavigatable(tab, true, SelectionOrigin.Programmatically);
         ShowPreview();
+        if(guidedDevice!=null) resumeTiming=true;
     }
 }

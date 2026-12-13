@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TourKeys;
 
-[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.1.0")]
+[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.2.0")]
 public sealed class RebindingPlugin:BasePlugin
 {
     public override void Load()
@@ -40,6 +40,7 @@ public sealed class RebindingPlugin:BasePlugin
             SchemeStore.Install(patches);
             SchemeTools.Install(patches);
             SettingsEntry.Install(patches);
+            InstrumentTiming.Install(patches);
             patches.Patch(AccessTools.Method(typeof(SplashScreen),"OnEnable"),postfix:new HarmonyMethod(typeof(Restore),nameof(Restore.EnableControls)));
             AddComponent<RebindingDriver>();
         }
@@ -57,6 +58,7 @@ public sealed class RebindingDriver:MonoBehaviour
     {
         SchemeStore.Tick();
         Polish.Tick();
+        SettingsEntry.TickInstruments();
     }
 }
 
