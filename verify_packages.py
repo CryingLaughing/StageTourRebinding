@@ -56,6 +56,7 @@ def verify(plugin, output):
     sources = metadata | {
         "BUILD.md", ".gitignore", "Art/draw_pick.py", "package_release.py", "verify_packages.py",
         "Runtime/Build.ps1", "docs/images/Bindings.jpg", "docs/images/Controls.jpg",
+        "docs/PlayerGuide.md", "docs/images/DualSense.png", "docs/images/MIDI.png", "docs/images/Two-players.png",
         "full_install.py", "docs/FirstInstall.txt",
     } | {f"Runtime/{p.name}" for p in (release.ROOT / "Runtime").glob("*.cs")}
     sources.update(f"LoaderNotices/{p.name}" for p in (release.ROOT / "LoaderNotices").iterdir())

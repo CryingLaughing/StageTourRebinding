@@ -2,7 +2,7 @@
 
 # STAGE TOUR Rebinding
 
-[Choose your download](#install-on-windows) · [Report a problem](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md)
+[Choose your download](#install-on-windows) · [Illustrated player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Report a problem](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md)
 
 Open **Settings → Controls → Control Configuration** to change your keyboard, controller, guitar or drum inputs. The mod restores STAGE TOUR’s built-in editor and connects the schemes you make there to the controls used in songs.
 

@@ -17,6 +17,7 @@ METADATA = ("LICENSE", "README.md", "icon.png", "manifest.json")
 PUBLIC = METADATA + (
     ".gitignore", "BUILD.md", "package_release.py", "verify_packages.py", "Art/draw_pick.py",
     "Runtime/Build.ps1", "docs/images/Controls.jpg", "docs/images/Bindings.jpg",
+    "docs/PlayerGuide.md", "docs/images/DualSense.png", "docs/images/MIDI.png", "docs/images/Two-players.png",
     "full_install.py", "docs/FirstInstall.txt",
 )
 
