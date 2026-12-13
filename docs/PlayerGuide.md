@@ -1,6 +1,6 @@
 # STAGE TOUR Rebinding
 
-I wanted to change my controls without leaving STAGE TOUR. Here’s how to install Rebinding 1.3.0 on Windows, set the timing for each instrument and change your bindings in Settings.
+I wanted to change my controls without leaving STAGE TOUR. Here’s how to install Rebinding 1.3.1 on Windows, set the timing for each instrument and change your bindings in Settings.
 
 ## What the mod does
 I’ve brought back STAGE TOUR’s own **Control Configuration** screen. You can move your frets to Z X C V B, put Stage Power on a button or change which pad hits the red drum. **Instrument Calibration** lets you share the same guitar with a guest and keep its timing when you switch players.
@@ -17,7 +17,7 @@ This guide covers STAGE TOUR on Steam (Windows x64, build 27266962). Open [**the
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this one even if it’s your first time adding Rebinding to Custom Songs.
 - **FULL – First Install** if this is your first mod and you have no loader. It includes BepInEx. You only need FULL once across both mods.
 
-**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.0/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.0/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.0/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
 1. Drag the contents of your ZIP into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Keep your other plugins and settings.
@@ -43,7 +43,7 @@ Choose **Save timing** and try a song in Quickplay. Anyone playing that instrume
 
 ### Fine-tune the same timing in Quickplay
 
-Open **Player’s Settings → Advanced Settings**. Check the timing label before you move the slider.
+Open **Player’s Settings → Advanced Settings**. Check the timing label before you move the slider. Long instrument names scroll back and forth so you can read the whole name. The arrows and number stay in place.
 
 - **An instrument name** means the slider changes that instrument for everyone who plays it. If you saved 37 ms for Studio Keys in Controls and change it to 42 ms here, Controls will show 42 ms when you return.
 - **Player** means the slider changes your own setting. Choose **Use player timing** in Controls to return to this mode. The original player value is still there.

@@ -150,16 +150,12 @@ internal static class CalibrationSync
                 if (text.Pointer != slider._valueText?.Pointer) { label = text; break; }
         if (!label) return;
         string name = offset.HasValue ? InstrumentStore.Name(device) : "Player";
-        label.richText = false;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 13;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.overflowMode = TextOverflowModes.Ellipsis;
-        label.text = "Timing · " + name;
+        TimingLabel.Show(panel.PlayerIndex, label, slider, name);
     }
 
     internal static void Tick()
     {
+        TimingLabel.Tick();
         if (!refresh) return;
         refresh = false;
         try

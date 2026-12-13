@@ -1,4 +1,4 @@
-# Build STAGE TOUR Rebinding 1.3.0
+# Build STAGE TOUR Rebinding 1.3.1
 
 Use the Windows x64 Steam build **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
 
@@ -24,7 +24,8 @@ Use a disposable test profile. Keep a copy of the original configuration and sav
 7. Compare the live engine’s `InputOffset.ToSeconds()` and the highway’s `InputOffsetSetting` with the expected milliseconds divided by 1,000. Check that saving 0 ms overrides a nonzero player value. Choose Use player timing and verify that the original value returns. Confirm the player’s saved calibration stays intact.
 8. Save a device offset from Controls. Open Quickplay’s Advanced Settings, check the name and value, adjust the slider and return to Controls. Restart and compare both menus. Choose Use player timing, repeat the slider edit, and check the original profile dictionary directly. The game’s calibration getters return the effective value while an instrument override is active.
 9. Accept a result in the base game’s input test with and without a saved instrument value. Confirm the result goes to the active setting. For paired MIDI drums, check that changing the kit leaves the menu controller alone.
-10. Review the loader and game logs. Keep device simulation and physical hardware observations separate in the release notes.
+10. Open Quickplay with a 32-character instrument name. Check both ends of the scroll cycle, including with the timing row selected. The name should stay between the prefix and arrow buttons while you change the value. Check that short names and Player remain still.
+11. Review the loader and game logs. Keep device simulation and physical hardware observations separate in the release notes.
 
 The four-player **All Star** Quickplay check used simulated devices. The game’s calibration functions changed the keyboard from 37 to 41 ms, the guitar from 23 to 29 ms and the paired MIDI kit from 11 to 13 ms. The kit’s menu controller kept its own 44 ms value. Both the live engine and the highway used 41, 29, 17 and 13 ms respectively for keyboard, guitar, Pro Drums on player timing and MIDI. The four profile dictionaries remained unchanged. These values test routing and do not measure physical latency.
 
