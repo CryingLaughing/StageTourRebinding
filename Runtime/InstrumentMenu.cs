@@ -75,6 +75,14 @@ internal static partial class SettingsEntry
 
     static void Swapped()=>dirty=true;
 
+    internal static void TimingWarning(string message)
+    {
+        var dialogs=Object.FindObjectOfType<DialogManager>();
+        if(!dialogs||dialogs.IsDialogOpen)return;
+        dialogs.SpawnOneButtonDialog("Input Calibration",message,"OK",
+            DelegateSupport.ConvertDelegate<Il2CppSystem.Action<Dialog>>((Action<Dialog>)(d=>d.Dismiss())));
+    }
+
     static (ButtonNavigatable button,TMP_Text label) Option(string name,Action run)
     {
         var clone=Object.Instantiate(template,content,false);
@@ -282,7 +290,7 @@ internal static partial class SettingsEntry
         {
             string name=InstrumentStore.Name(selected);
             int? saved=InstrumentStore.Offset(selected);
-            int native=PlayerExtensions.GetInputCalibrationMilliseconds(target.player);
+            int native=CalibrationSync.PlayerTiming(target.player);
             int current=saved??native;
             bool edit=screen==ScreenMode.Edit;
             var instrument=target.midi?Instrument.FourLaneDrums:target.player.Profile.Instrument;
@@ -340,6 +348,7 @@ internal static partial class SettingsEntry
     {
         if(!Current(selected))throw new InvalidOperationException("Reconnect the instrument and try again.");
         InstrumentStore.SetOffset(selected,value);
+        CalibrationSync.Changed();
         Show(ScreenMode.Instrument,0,value.HasValue?"Timing saved for all players.":"Using each player’s original timing.");
     }
 
@@ -368,6 +377,7 @@ internal static partial class SettingsEntry
                     if(rename)
                     {
                         InstrumentStore.Rename(d,text);
+                        CalibrationSync.Changed();
                         Show(ScreenMode.Instrument,2,"Name saved. Your timing is unchanged.");
                     }
                     else
@@ -393,6 +403,7 @@ internal static partial class SettingsEntry
             {
                 dirty=false;
                 InstrumentStore.Refresh();
+                CalibrationSync.Changed();
                 if(mainMenu && mainMenu.isActiveAndEnabled)SchedulePrompt(mainMenu);
                 if(preview&&preview.activeInHierarchy)UpdatePlayers();
             }

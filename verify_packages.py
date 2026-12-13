@@ -59,6 +59,7 @@ def verify(plugin, output):
     sources = metadata | {
         "BUILD.md", ".gitignore", "Art/draw_pick.py", "package_release.py", "verify_packages.py",
         "Runtime/Build.ps1", "docs/images/Bindings.jpg", "docs/images/Controls.jpg", "docs/images/Calibration.jpg", "docs/images/Match.jpg",
+        "docs/images/Quickplay.jpg",
         "docs/PlayerGuide.md", "docs/images/DualSense.png", "docs/images/MIDI.png", "docs/images/Two-players.png",
         "docs/images/Download-FULL.png", "docs/images/Download-MOD-ONLY.png", "docs/images/rebinding.png",
         "full_install.py", "docs/FirstInstall.txt",

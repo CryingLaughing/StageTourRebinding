@@ -65,8 +65,8 @@ internal static class InstrumentTiming
             if (config == null || config.IsReplay || config.IsBot || config.IsRemotePlayer) return;
 
             // Set the absolute offset on this song's live engine before its
-            // first tick. The native profile, calibration slider and raw input
-            // timestamps are unchanged. A saved zero is an explicit override.
+            // first tick. The slider shows this same value. The native profile
+            // and raw input timestamps stay intact, including for a saved zero.
             var offset = Microseconds.FromMilliseconds(ms);
             config._InputOffset_k__BackingField = offset;
             var highway = __instance.Highway;

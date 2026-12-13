@@ -32,7 +32,8 @@ internal static partial class SettingsEntry
         try
         {
             h.Patch(AccessTools.DeclaredMethod(typeof(InputDeviceCalibrationAdjust),"StoreResults"),
-                prefix:new HarmonyMethod(typeof(SettingsEntry),nameof(Capture)));
+                prefix:new HarmonyMethod(typeof(SettingsEntry),nameof(Capture)),
+                postfix:new HarmonyMethod(typeof(SettingsEntry),nameof(EndCapture)));
             guideSupported=true;
         }
         catch(Exception e){Debug.LogWarning("Rebinding: guided calibration unavailable. "+e.Message);}
@@ -80,6 +81,7 @@ internal static partial class SettingsEntry
             StopMatching();matchedFrame=Time.frameCount;
             Guard(()=>{
                 InstrumentStore.Match(d,name);
+                CalibrationSync.Changed();
                 selected=d;
                 Show(ScreenMode.Instrument,0,name+" matched. Its saved timing is active.");
             });
@@ -117,10 +119,18 @@ internal static partial class SettingsEntry
 
     // Only intercept the specific player and instrument requested through
     // Controls. Keep the result as a draft until the user explicitly saves.
-    static bool Capture(InputDeviceCalibrationAdjust __instance)
+    static bool Capture(InputDeviceCalibrationAdjust __instance,out bool __state)
     {
+        __state=CalibrationSync.Native;
         if(guidedDevice==null || !guide || __instance._menu?.Pointer!=guide.Pointer ||
-           __instance._deviceType!=kind || __instance._inputTestingPlayer?.Pointer!=owner?.Pointer)return true;
+           __instance._deviceType!=kind || __instance._inputTestingPlayer?.Pointer!=owner?.Pointer)
+        {
+            if(!CalibrationSync.StoreWizard(__instance))return false;
+            // Let stock calibration run in its own device context. A primary
+            // controller must never inherit a paired kit's saved timing.
+            CalibrationSync.Native=true;
+            return true;
+        }
         try
         {
             double ms=__instance._lastLatencyResult.ToSeconds()*1000;
@@ -130,6 +140,12 @@ internal static partial class SettingsEntry
         }
         catch(Exception e){guideLost=true;Debug.LogWarning("Rebinding: calibration cancelled. "+e.Message);}
         return false;
+    }
+
+    static void EndCapture(bool __state)
+    {
+        CalibrationSync.Native=__state;
+        CalibrationSync.Changed();
     }
 
     static void TickGuide()

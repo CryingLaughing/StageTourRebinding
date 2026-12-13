@@ -6,13 +6,13 @@ Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings →
 
 ## Install on Windows
 
-**Rebinding 1.2.0** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
+**Rebinding 1.3.0** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
-| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.2.0/StageTourRebinding-1.2.0-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.2.0/StageTourRebinding-1.2.0-MOD-ONLY-Update-win-x64.zip) |
+| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.0/StageTourRebinding-1.3.0-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.0/StageTourRebinding-1.3.0-MOD-ONLY-Update-win-x64.zip) |
 | **FULL** includes Rebinding and BepInEx. Use it only if you have no mod loader. | **MOD-ONLY** is for anyone with [Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs), Rebinding or compatible BepInEx already installed. |
 
 1. Close STAGE TOUR. In Steam, right-click the game and choose **Manage → Browse local files**. Find `StageTour.exe`.
@@ -37,6 +37,10 @@ Open **Settings → Controls → Instrument Calibration**. If several devices ar
 - **Calibrate instrument** opens the game’s guided test. Follow the prompts, review the result and choose **Save timing**.
 - **Adjust timing manually** lets you change the value in 1 ms steps. You can also choose **Enter a number** and type a value from 0 to 999. Choose **Save timing** and try it in a song.
 - **Use player timing** removes the saved timing for that instrument. Its name and bindings stay the same.
+
+**Adjusting timing in Quickplay?** Open **Player’s Settings → Advanced Settings**. If you’ve saved timing for this instrument, the slider shows its name and edits the same value you see in Controls. The game’s guided input test uses that value too. With player timing active, Quickplay edits the player’s setting. Only one input offset applies.
+
+![Quickplay Advanced Settings showing the saved timing for Studio Keys](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Quickplay.jpg)
 
 ![Instrument Calibration in Settings](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Calibration.jpg)
 
