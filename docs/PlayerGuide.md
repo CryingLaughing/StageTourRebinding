@@ -18,14 +18,16 @@ Open **Settings → Controls** to change what a button does or adjust when the g
 
 ## Install on Windows
 
-This mod is for the Windows x64 version of STAGE TOUR on Steam. Before downloading, check the supported game builds on [**the latest GitHub release**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). If Steam has updated beyond the listed builds, wait for a compatible release.
+**Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+
+**Controls disappeared after a game update?** If you already have Rebinding, close STAGE TOUR and install the **MOD-ONLY** ZIP from [the latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place.
 
 Choose **one ZIP** based on what’s already in your game folder.
 
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this even when you’re adding Rebinding to Custom Songs for the first time.
 - **FULL – First Install** if the game has no mods or loader. It includes BepInEx. Rebinding and Custom Songs share one loader, so you only need FULL once.
 
-**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
 1. Open the ZIP and drag its contents into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Leave other plugins and settings in place.
@@ -57,6 +59,8 @@ On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can app
 1. Go **Back** and check that your copy is selected in Controls. Try the new binding in Quickplay.
 
 **Using a guitar?** Strum up or down to move between the blue action tiles. Press Green to see the inputs for that action. Choose one to **Edit** or **Remove**. Press Red to go back. With a mouse, click an input on the right.
+
+**Seeing Green Fret and Solo Green Fret?** On build **27382270**, the default Guitar layout lists both. To change just one, select that input on your copy and choose **Edit**. Your guitar needs to report separate solo fret inputs to use them.
 
 **Want two inputs for one action?** Choose **Add New Binding** to keep the existing input and add another. If the new input is already in use, you can cancel, keep both assignments or swap them when available.
 

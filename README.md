@@ -6,15 +6,17 @@ Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings →
 
 ## Install on Windows
 
-**Rebinding 1.3.2** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
+**Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
-**Check your game build before installing.** If Steam has updated to build `27382270`, Rebinding 1.3.2 will stay inactive. Check the [latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) for a compatible version.
+**Controls disappeared after a game update?** If you already have Rebinding, close STAGE TOUR and install the **MOD-ONLY** ZIP from [the latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place.
+
+Choose **one ZIP** for your installation.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
-| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.2/StageTourRebinding-1.3.2-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.2/StageTourRebinding-1.3.2-MOD-ONLY-Update-win-x64.zip) |
+| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.3/StageTourRebinding-1.3.3-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.3/StageTourRebinding-1.3.3-MOD-ONLY-Update-win-x64.zip) |
 | **FULL** includes Rebinding and BepInEx. Use it only if you have no mod loader. | **MOD-ONLY** is for anyone with [Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs), Rebinding or compatible BepInEx already installed. |
 
 1. Close STAGE TOUR. In Steam, right-click the game and choose **Manage → Browse local files**. Find `StageTour.exe`.
@@ -82,7 +84,7 @@ If a device is missing, check **Manually Select**. You can only bind inputs that
 - **Switch back** by choosing the original layout under **Change Control Scheme**. To reset a copy, select it, reopen **Change Control Scheme** and choose **Reset current scheme**. This restores every action in that copy.
 - **Back up your settings** by copying `BepInEx\config\StageTourRebinding` with the game closed. The mod keeps layouts in `Schemes.json` and instrument names and timing in `Instruments.json`. If a file is unreadable, it tries the previous valid `.bak` file.
 - **Can’t navigate?** Close the game and rename the configuration folder to `StageTourRebinding.saved`. This preserves your files while you return to the original layouts.
-- **Controls missing?** Check for exactly one `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` under the game folder. The plugin stays inactive if game metadata differs from the supported build.
+- **Controls missing?** Check for exactly one `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` under the game folder. If Steam has updated again, check that your mod release supports the installed game build.
 - **Uninstall** by switching back to an original scheme, closing the game and removing only `BepInEx\plugins\StageTourRebinding`. Keep the shared loader for other mods and the configuration folder for your saved layouts.
 
 ## Support and licence

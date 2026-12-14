@@ -51,6 +51,10 @@ internal static class SchemeStore
         h.Patch(AccessTools.Method(typeof(BindingsPage),"SetInputDevice"),
             prefix:new HarmonyMethod(typeof(SchemeStore),nameof(Remember)),
             postfix:new HarmonyMethod(typeof(SchemeStore),nameof(ShowActive)));
+        // Automatic detection can select the first compatible preset as the
+        // prompt closes. Restore the player's choice after that step too.
+        h.Patch(AccessTools.Method(typeof(BindingsPage),"DevicePromptFinished"),
+            postfix:new HarmonyMethod(typeof(SchemeStore),nameof(ShowActive)));
         h.Patch(AccessTools.Method(typeof(Manager),"RegisterPlayer"),postfix:new HarmonyMethod(typeof(SchemeStore),nameof(Registered)));
         h.Patch(AccessTools.Method(typeof(Manager),"JoinPlayer"),postfix:new HarmonyMethod(typeof(SchemeStore),nameof(Joined)));
         h.Patch(AccessTools.Method(typeof(Manager),"OnPlayerProfileChange"),postfix:new HarmonyMethod(typeof(SchemeStore),nameof(ProfileChanged)));
@@ -172,7 +176,7 @@ internal static class SchemeStore
 
     static void ShowActive(BindingsPage __instance,InputDevice __0)
     {
-        if(__0==null||!__0.added||__instance._supportedSchemes==null)return;
+        if(__0==null||!__0.added||__instance.SelectedDevice?.Pointer!=__0.Pointer||__instance._supportedSchemes==null)return;
         var manager=GlobalVariables.Input;
         int count=Math.Min(manager._playerInputs?.Length??0,GlobalVariables.Players?._players?.Length??0);
         for(int i=0;i<count;i++)
@@ -261,7 +265,7 @@ internal static class SchemeStore
         }
         if(saved.Length>0)Scheme.Register(manager,saved,true);
         previous=saved;
-        last=file.Encode(saved);
+        last=Snapshot(saved);
         Debug.Log("Rebinding: restored "+saved.Length+" control schemes.");
     }
 
@@ -335,6 +339,8 @@ internal static class SchemeStore
         if(dirty)players.Save();
     }
 
+    static string Snapshot(Scheme[] records)=>file.Encode(records.Select(s=>s.ForComparison()).ToArray());
+
     static void Commit(Manager manager)
     {
         var data=Scheme.Read(manager.DefaultActions.Asset);
@@ -342,7 +348,7 @@ internal static class SchemeStore
         Validate(manager,data);
         bool repaired=false;
         foreach(var record in data)repaired|=record.EnsureNavigation(manager);
-        var encoded=file.Encode(data);
+        var encoded=Snapshot(data);
         if(encoded!=last)
         {
             file.Save(data,items=>Validate(manager,items),

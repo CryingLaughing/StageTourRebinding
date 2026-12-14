@@ -1,6 +1,6 @@
-# Build STAGE TOUR Rebinding 1.3.2
+# Build STAGE TOUR Rebinding 1.3.3
 
-Use the Windows x64 Steam build **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
+Use Windows x64 Steam build **27382270** or **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
 
 ## Compile in PowerShell
 

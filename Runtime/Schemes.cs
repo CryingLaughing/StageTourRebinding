@@ -18,6 +18,17 @@ internal sealed class Scheme
     public string Original {get;set;}
     public Dictionary<string,List<Stroke>> Actions {get;set;}=new();
 
+    // The game can rebuild Menu actions before gameplay actions on reload.
+    // Ignore key order for change detection only. Input order within an
+    // action still matters, and the live scheme retains the game's ordering.
+    internal Scheme ForComparison()
+    {
+        var copy=(Scheme)MemberwiseClone();
+        copy.Actions=Actions.OrderBy(pair=>pair.Key,StringComparer.Ordinal)
+            .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
+        return copy;
+    }
+
     public sealed class Stroke
     {
         public string Path {get;set;}
