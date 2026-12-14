@@ -117,7 +117,7 @@ internal static class ControlsArt
     internal static Sprite DeviceArt(InputDevice device)
     {
         if(device==null)return null;
-        var info=(device.layout+" "+device.displayName+" "+device.name).ToLowerInvariant();
+        var info=(device.layout+" "+device.displayName+" "+device.name+" "+device.description.product).ToLowerInvariant();
         if(info.Contains("keyboard"))return Get(Keyboard);
         if(info.Contains("guitar")||info.Contains("fret"))return Get(Guitar);
         if(info.Contains("drum")||info.Contains("midi"))return Get(Kit);

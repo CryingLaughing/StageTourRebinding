@@ -6,13 +6,13 @@ Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings →
 
 ## Install on Windows
 
-**Rebinding 1.3.1** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
+**Rebinding 1.3.2** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
-| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.1/StageTourRebinding-1.3.1-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.1/StageTourRebinding-1.3.1-MOD-ONLY-Update-win-x64.zip) |
+| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.2/StageTourRebinding-1.3.2-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.2/StageTourRebinding-1.3.2-MOD-ONLY-Update-win-x64.zip) |
 | **FULL** includes Rebinding and BepInEx. Use it only if you have no mod loader. | **MOD-ONLY** is for anyone with [Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs), Rebinding or compatible BepInEx already installed. |
 
 1. Close STAGE TOUR. In Steam, right-click the game and choose **Manage → Browse local files**. Find `StageTour.exe`.
@@ -52,9 +52,9 @@ The saved timing follows the instrument between players, including guests. If tw
 
 ![Settings with Controls highlighted, showing the keyboard layout for Player 1](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Controls.jpg)
 
-**2. Copy your layout.** Press a button on your device or choose **Manually Select**. Under **Change Control Scheme**, choose your usual layout. Select **Edit Control Scheme → Create Copy** and name it. The original stays available.
+**2. Copy your layout.** Press one button on the device you want to use or choose **Manually Select**. Under **Change Control Scheme**, choose your usual layout. Select **Edit Control Scheme → Create Copy** and name it. The original stays available.
 
-**3. Move Green Fret from 1 to Z.** On a keyboard, choose **Guitar**, highlight the key on the right of **Green Fret**, select **Edit** and press <kbd>Z</kbd>. Select the action on the left if you want to add a second key instead.
+**3. Move Green Fret from 1 to Z.** On a keyboard, choose **Guitar → Green Fret**, select the existing key, choose **Edit** and press <kbd>Z</kbd>. Choose **Add New Binding** to keep the old key and add a second one. With a mouse, you can click the key on the right directly.
 
 ![Control Bindings editor with Guitar selected and Green Fret bound to Z in the Encore scheme](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Bindings.jpg)
 
@@ -62,6 +62,7 @@ The saved timing follows the instrument between players, including guests. If tw
 
 ### More ways to play
 
+- **Guitar controllers** · Strum up or down to move one blue action at a time. Press Green to see its inputs, then choose one to edit or remove. Red goes back. If a guitar appears as **Xbox Controller**, try **Change Control Scheme → Stage Tour Guitar** and check all five frets and both strum directions before making your copy. On the CRKD multi-platform Les Paul Collector’s Edition we checked, **PC + Mode 8** appeared as **XInput Guitar Hero Guitar** with the **Guitar** preset.
 - **Guitar and Arcade** · Lead and Groove share Guitar controls. Four-lane and five-lane Arcade have separate assignments. Use **Menu** to change navigation.
 - **Conflicts** · If a key is already in use, cancel, keep both assignments or swap them when offered. Select an existing key to edit or remove just that input.
 - **Local co-op** · Give each player a separate copy for different controls. Players using the same named scheme share its bindings.

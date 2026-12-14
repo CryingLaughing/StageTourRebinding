@@ -133,16 +133,23 @@ internal static class CalibrationSync
         if ((uint)index >= panels.Length) return;
         panels[index] = __instance;
         Changed();
+        // The panel can open after our Update, just before the first draw.
+        // Supply the label now, but let the slider finish initializing.
+        try { UpdatePanel(__instance, labelOnly: true); }
+        catch (Exception e) { Debug.LogWarning("Rebinding: could not initialize timing label. " + e.Message); }
     }
 
-    static void UpdatePanel(AdvancedSettingsPanelMenu panel)
+    static void UpdatePanel(AdvancedSettingsPanelMenu panel, bool labelOnly = false)
     {
         var slider = panel._inputCalibrationSlider;
         if (!slider || panel.Player == null) return;
         var device = Active(panel.Player);
         int? offset = InstrumentStore.Offset(device);
-        int ms = offset ?? PlayerTiming(panel.Player);
-        if (slider.Value != ms) slider.SetValueWithoutNotify(ms);
+        if (!labelOnly)
+        {
+            int ms = offset ?? PlayerTiming(panel.Player);
+            if (slider.Value != ms) slider.SetValueWithoutNotify(ms);
+        }
 
         var label = slider.GetComponent<SettingFieldLocalizer>()?._nameText;
         if (!label)

@@ -1,6 +1,6 @@
 # STAGE TOUR Rebinding
 
-I wanted to change my controls without leaving STAGE TOUR. Here’s how to install Rebinding 1.3.1 on Windows, set the timing for each instrument and change your bindings in Settings.
+I wanted to change my controls without leaving STAGE TOUR. Here’s how to install Rebinding 1.3.2 on Windows, set the timing for each instrument and change your bindings in Settings.
 
 ## What the mod does
 I’ve brought back STAGE TOUR’s own **Control Configuration** screen. You can move your frets to Z X C V B, put Stage Power on a button or change which pad hits the red drum. **Instrument Calibration** lets you share the same guitar with a guest and keep its timing when you switch players.
@@ -17,7 +17,7 @@ This guide covers STAGE TOUR on Steam (Windows x64, build 27266962). Open [**the
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this one even if it’s your first time adding Rebinding to Custom Songs.
 - **FULL – First Install** if this is your first mod and you have no loader. It includes BepInEx. You only need FULL once across both mods.
 
-**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.1/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
 1. Drag the contents of your ZIP into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Keep your other plugins and settings.
@@ -63,17 +63,23 @@ When both instruments have the same saved timing, it applies automatically. A na
 **Want the player’s timing back?** Choose **Use player timing** and confirm. Saving 0 ms sets a fixed value of zero. Removing the saved timing lets the game use each player’s original value again. Your bindings, instrument name, microphone and audio/video settings stay the same.
 
 ## Change a binding
-Open **Settings → Controls → Control Configuration**. Press a button on the device you want to change, or choose **Manually Select** and pick it from the list.
+Open **Settings → Controls → Control Configuration**. Press one fret, pad, key or button on the device you want to change. You can also choose **Manually Select** and pick it from the list.
+
+**Guitar showing up as Xbox Controller?** Some guitars use the same Windows input system as an Xbox pad. Try **Change Control Scheme → Stage Tour Guitar**. Check that all five frets and both strum directions have assignments before copying the layout. The **Menu** and **Guitar** controls are separate.
+
+On the CRKD multi-platform Les Paul Collector’s Edition we checked, **PC + Mode 8** appeared as **XInput Guitar Hero Guitar** with the **Guitar** preset. If you switch modes, check your control scheme and timing again. A custom layout saved in gamepad mode may be listed only in that mode.
 
 ![the device picker](images/DualSense.png)
 
 *The picture changes as you move through the list. Here I’ve highlighted a DualSense.*
 
 1. Open **Change Control Scheme** and pick the layout you usually play with. Choose **Edit Control Scheme → Create Copy** and give the copy a name.
-1. For the keyboard example above, open **Guitar**. Highlight the key to the right of **Green Fret**, choose **Edit** and press **Z**. Repeat for the other frets and strums.
+1. For the keyboard example above, open **Guitar → Green Fret**. Select the current key, choose **Edit** and press **Z**. Repeat for the other frets and strums.
 1. Go **Back**, check your scheme name in Settings and try it in Quickplay.
 
-**Want two keys for one action?** Select the action on the left to add an input. Select a key on the right to change or remove just that key. If the key is already in use, you can cancel, keep both assignments or swap them when available.
+**Using a guitar?** Strum up or down to move through the blue actions. Press Green to open an action, then select an input to edit or remove it. Press Red to go back. With a mouse, you can click an input on the right directly.
+
+**Want two keys for one action?** Open the action and choose **Add New Binding**. If the key is already in use, you can cancel, keep both assignments or swap them when available.
 
 **Lead and Groove** share the Guitar layout. **4-Lane Arcade** and **5-Lane Arcade** have separate controls. Use **Menu** to change how you navigate.
 
