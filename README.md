@@ -8,6 +8,8 @@ Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings →
 
 **Rebinding 1.3.2** · Steam build `27266962` · Windows x64 · Choose **one ZIP**.
 
+**Check your game build before installing.** If Steam has updated to build `27382270`, Rebinding 1.3.2 will stay inactive. Check the [latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) for a compatible version.
+
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 | First mod on a clean game | Adding or updating Rebinding |
@@ -58,11 +60,12 @@ The saved timing follows the instrument between players, including guests. If tw
 
 ![Control Bindings editor with Guitar selected and Green Fret bound to Z in the Encore scheme](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Bindings.jpg)
 
-**4. Check it in a song.** Go **Back** and confirm the scheme name. Try the new key in Quickplay, restart the game and join again. In our test, the keyboard kept the **Encore** scheme after restart. <kbd>Z</kbd> played Green Fret and <kbd>1</kbd> no longer triggered it.
+**4. Try it in Quickplay.** Go **Back** and check that your copy is selected. Press <kbd>Z</kbd> to play Green Fret. If you used **Edit**, <kbd>1</kbd> should no longer play that fret. If you chose **Add New Binding**, both keys should work. After a restart, join with the same device and check the scheme name in **Controls**.
 
 ### More ways to play
 
-- **Guitar controllers** · Strum up or down to move one blue action at a time. Press Green to see its inputs, then choose one to edit or remove. Red goes back. If a guitar appears as **Xbox Controller**, try **Change Control Scheme → Stage Tour Guitar** and check all five frets and both strum directions before making your copy. On the CRKD multi-platform Les Paul Collector’s Edition we checked, **PC + Mode 8** appeared as **XInput Guitar Hero Guitar** with the **Guitar** preset.
+- **Guitar controllers** · Strum up or down to move between the blue action tiles. Press Green to see the inputs for an action, then choose one to edit or remove. Press Red to go back. If your guitar appears as **Xbox Controller**, try **Change Control Scheme → Stage Tour Guitar** and check all five frets and both strum directions before making your copy.
+- **CRKD multi-platform Les Paul Collector’s Edition** · In **PC + Mode 8**, your guitar may appear as **XInput Guitar Hero Guitar**. Choose the **Guitar** preset. If you switch modes, check your layout and timing again.
 - **Guitar and Arcade** · Lead and Groove share Guitar controls. Four-lane and five-lane Arcade have separate assignments. Use **Menu** to change navigation.
 - **Conflicts** · If a key is already in use, cancel, keep both assignments or swap them when offered. Select an existing key to edit or remove just that input.
 - **Local co-op** · Give each player a separate copy for different controls. Players using the same named scheme share its bindings.
@@ -72,7 +75,7 @@ The saved timing follows the instrument between players, including guests. If tw
 | :---: | :---: |
 | [![Keyboard and guitar players using different schemes](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png) | [![Red Drum with multiple note assignments, including note 60](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png) |
 
-STAGE TOUR must recognise the device and receive its inputs. Check **Manually Select** if a device is missing. Testing used simulated inputs in Quickplay. Physical instrument compatibility depends on the signals your hardware sends.
+If a device is missing, check **Manually Select**. You can only bind inputs that STAGE TOUR receives.
 
 ## Reset, recovery and removal
 

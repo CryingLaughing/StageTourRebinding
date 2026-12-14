@@ -1,119 +1,140 @@
 # STAGE TOUR Rebinding
 
-I wanted to change my controls without leaving STAGE TOUR. Here’s how to install Rebinding 1.3.2 on Windows, set the timing for each instrument and change your bindings in Settings.
+Change your controls in STAGE TOUR, save a layout for each player and fine-tune the timing of each instrument. Includes setup for keyboards, guitars, controllers and MIDI drums on Windows.
 
 ## What the mod does
-I’ve brought back STAGE TOUR’s own **Control Configuration** screen. You can move your frets to Z X C V B, put Stage Power on a button or change which pad hits the red drum. **Instrument Calibration** lets you share the same guitar with a guest and keep its timing when you switch players.
 
-[**Download the mod on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)  •  [Calibrate an instrument](#calibrate-an-instrument)  •  [Jump to the first binding](#change-a-binding)
+Open **Settings → Controls** to change what a button does or adjust when the game registers a hit.
 
-![the guitar bindings](images/Bindings.jpg)
+**Control Configuration** lets you copy a layout and edit the copy. You can move the five frets to Z, X, C, V and B, put Stage Power on a different button or change which pad plays Red Drum. The original layout stays available.
 
-*I called my copy Encore and moved Green Fret from 1 to Z. The blue tab shows which controls I’m editing. The white outline shows what I’ve selected.*
+**Instrument Calibration** saves a timing adjustment for a particular instrument. Pass your guitar to another player and the timing goes with it.
+
+[**Download the mod on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)  •  [Change a binding](#change-a-binding)  •  [Calibrate an instrument](#calibrate-an-instrument)
+
+![Green Fret assigned to Z in Control Configuration](images/Bindings.jpg)
+
+*In the Encore layout, Z plays Green Fret. The blue tab shows which controls you’re editing. The white outline marks the selected action.*
 
 ## Install on Windows
-This guide covers STAGE TOUR on Steam (Windows x64, build 27266962). Open [**the latest release on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) and choose **one ZIP**.
 
-- **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this one even if it’s your first time adding Rebinding to Custom Songs.
-- **FULL – First Install** if this is your first mod and you have no loader. It includes BepInEx. You only need FULL once across both mods.
+This mod is for the Windows x64 version of STAGE TOUR on Steam. Before downloading, check the supported game builds on [**the latest GitHub release**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). If Steam has updated beyond the listed builds, wait for a compatible release.
+
+Choose **one ZIP** based on what’s already in your game folder.
+
+- **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this even when you’re adding Rebinding to Custom Songs for the first time.
+- **FULL – First Install** if the game has no mods or loader. It includes BepInEx. Rebinding and Custom Songs share one loader, so you only need FULL once.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.2/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
-1. Drag the contents of your ZIP into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Keep your other plugins and settings.
-1. Launch through Steam. The first launch can take a little longer. Join with your device, open **Settings** and select **Controls**. Choose **Control Configuration** for bindings or **Instrument Calibration** for timing.
+1. Open the ZIP and drag its contents into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Leave other plugins and settings in place.
+1. Launch the game through Steam. The first launch can take a little longer. Join with your device and open **Settings → Controls**.
 
-![the Controls tab](images/Controls.jpg)
+![Control Configuration and Instrument Calibration in Settings](images/Controls.jpg)
 
-*Highlight Controls to check your player, instrument and current scheme. Click either option, or confirm the tab to move focus to Control Configuration and move down for Instrument Calibration.*
+*Highlight Controls to check your player, instrument and current scheme before opening the editor. Select **Control Configuration** to edit bindings or **Instrument Calibration** to adjust timing.*
 
 **Unsure which loader you have?** If you see BepInEx, winhttp.dll, doorstop_config.ini or a dotnet folder, check the [installation instructions](https://github.com/CryingLaughing/StageTourRebinding#install-on-windows) first. Never overwrite an existing loader.
 
 For a separate loader install on a clean game, use the [official BepInEx #793 Windows x64 IL2CPP ZIP](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip), then add MOD-ONLY. Skip this if you used FULL.
 
-## Calibrate an instrument
-You can do this with your usual layout. Open **Settings → Controls → Instrument Calibration**. If you see a list, choose the device you’ll play. For a MIDI kit paired to a gamepad, choose the kit. Use **Rename instrument** to give it a name you’ll recognise later.
-
-![Instrument Calibration in the Controls tab](images/Calibration.jpg)
-
-- **For a guided test**, choose **Calibrate instrument** and follow the game’s prompts. Review the result when you return to Controls.
-- **If you know the timing**, choose **Adjust timing manually**. Use **Increase by 1 ms** or **Decrease by 1 ms**, or choose **Enter a number** and type a whole number from 0 to 999.
-
-Choose **Save timing** and try a song in Quickplay. Anyone playing that instrument uses the saved value, including guests.
-
-### Fine-tune the same timing in Quickplay
-
-Open **Player’s Settings → Advanced Settings**. Check the timing label before you move the slider. Long instrument names scroll back and forth so you can read the whole name. The arrows and number stay in place.
-
-- **An instrument name** means the slider changes that instrument for everyone who plays it. If you saved 37 ms for Studio Keys in Controls and change it to 42 ms here, Controls will show 42 ms when you return.
-- **Player** means the slider changes your own setting. Choose **Use player timing** in Controls to return to this mode. The original player value is still there.
-
-![The Quickplay slider shows Studio Keys at 42 ms](images/Quickplay.jpg)
-
-The game’s input calibration test follows the same rule when you accept a result. If you start the test from **Instrument Calibration**, review the result and choose **Save timing** to apply it. Audio, video and microphone settings are independent.
-
-### Matching instruments
-
-**Two identical guitars?** If the game can’t tell them apart and their timings differ, choose **Match now** at the main menu. Select the saved name and press a fret on that guitar. For a kit or controller, strike a pad or press a button. You may need to match them again after reconnecting. **Later** keeps each player’s timing until you open **Instrument Calibration** and match the device.
-
-![The main menu offers Match now or Later when timings differ](images/Match.jpg)
-
-When both instruments have the same saved timing, it applies automatically. A name helps you recognise an instrument, but the game still needs a way to identify it. Some drivers report wired and wireless use separately. Others show the same device for both connections. If switching connections gives you a new device in the list, calibrate it once on that connection.
-
-**Want the player’s timing back?** Choose **Use player timing** and confirm. Saving 0 ms sets a fixed value of zero. Removing the saved timing lets the game use each player’s original value again. Your bindings, instrument name, microphone and audio/video settings stay the same.
-
 ## Change a binding
-Open **Settings → Controls → Control Configuration**. Press one fret, pad, key or button on the device you want to change. You can also choose **Manually Select** and pick it from the list.
 
-**Guitar showing up as Xbox Controller?** Some guitars use the same Windows input system as an Xbox pad. Try **Change Control Scheme → Stage Tour Guitar**. Check that all five frets and both strum directions have assignments before copying the layout. The **Menu** and **Guitar** controls are separate.
+Open **Settings → Controls → Control Configuration**. Press a fret, pad, key or button once to select your device. You can also choose **Manually Select** and pick it from the list.
 
-On the CRKD multi-platform Les Paul Collector’s Edition we checked, **PC + Mode 8** appeared as **XInput Guitar Hero Guitar** with the **Guitar** preset. If you switch modes, check your control scheme and timing again. A custom layout saved in gamepad mode may be listed only in that mode.
+**Guitar listed as Xbox Controller?** Try **Change Control Scheme → Stage Tour Guitar**. Check all five frets and both strum directions before copying the layout.
 
-![the device picker](images/DualSense.png)
+On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can appear as **XInput Guitar Hero Guitar**. Choose the **Guitar** preset. If you switch modes, check your layout and timing again. A layout saved in gamepad mode may only appear in that mode.
 
-*The picture changes as you move through the list. Here I’ve highlighted a DualSense.*
+![Selecting a DualSense controller](images/DualSense.png)
 
-1. Open **Change Control Scheme** and pick the layout you usually play with. Choose **Edit Control Scheme → Create Copy** and give the copy a name.
-1. For the keyboard example above, open **Guitar → Green Fret**. Select the current key, choose **Edit** and press **Z**. Repeat for the other frets and strums.
-1. Go **Back**, check your scheme name in Settings and try it in Quickplay.
+*Highlight a device to preview it before you confirm. The picture shows a DualSense.*
 
-**Using a guitar?** Strum up or down to move through the blue actions. Press Green to open an action, then select an input to edit or remove it. Press Red to go back. With a mouse, you can click an input on the right directly.
+1. Open **Change Control Scheme** and select your usual layout.
+1. Choose **Edit Control Scheme → Create Copy**. Give the copy a name you’ll recognise.
+1. Choose the action you want to change. To play Green Fret with Z on a keyboard, open **Guitar → Green Fret**, select the current key, choose **Edit** and press **Z**.
+1. Go **Back** and check that your copy is selected in Controls. Try the new binding in Quickplay.
 
-**Want two keys for one action?** Open the action and choose **Add New Binding**. If the key is already in use, you can cancel, keep both assignments or swap them when available.
+**Using a guitar?** Strum up or down to move between the blue action tiles. Press Green to see the inputs for that action. Choose one to **Edit** or **Remove**. Press Red to go back. With a mouse, click an input on the right.
+
+**Want two inputs for one action?** Choose **Add New Binding** to keep the existing input and add another. If the new input is already in use, you can cancel, keep both assignments or swap them when available.
 
 **Lead and Groove** share the Guitar layout. **4-Lane Arcade** and **5-Lane Arcade** have separate controls. Use **Menu** to change how you navigate.
 
 **Playing together?** Make a separate copy for each player who wants different controls. Anyone using the same named copy shares its bindings.
 
-![two local players](images/Two-players.png)
+![Two local players with separate control schemes](images/Two-players.png)
 
-*Player 1 renamed the keyboard Studio Keys. Player 2 is using Guitar 1. Each player’s control scheme is shown on the right.*
+*Studio Keys and Guitar 1 are instrument names. Check the control scheme on the right to see which layout each player is using.*
 
 ## Drums and MIDI
-Pick the device your kit uses in STAGE TOUR. For MIDI, choose the MIDI drum scheme and make a copy. Open **Drums**, select the assignment beside the drum or cymbal and choose **Edit**. Hit the pad or press the pedal when the game starts listening.
 
-![MIDI assignments](images/MIDI.png)
+In **Control Configuration**, select your kit. For a MIDI kit, choose the MIDI drum scheme under **Change Control Scheme**, then select **Edit Control Scheme → Create Copy**.
 
-*Several notes can play Red Drum. In this example I replaced note 38 with 60 and kept the other assignments.*
+Open **Drums** and choose the drum or cymbal you want to play. Select an existing input and choose **Edit**, or choose **Add New Binding** to keep the existing inputs. When the game starts listening, strike the pad or press the pedal.
 
-**What do the numbers mean?** Each number is a signal from your drum module. The name beside it is a [General MIDI](https://www.cs.cmu.edu/~music/cmp/archives/cmsip/readings/GMSpecs_PercMap.htm) hint. If you hit your snare and see **Bongo (60)**, your snare is sending note 60. You can still bind it to Red Drum.
+![Multiple MIDI notes assigned to Red Drum](images/MIDI.png)
 
-If two pads send the same note on the same port, the game can’t tell them apart. Give them different notes on the module first. I tested MIDI with simulated inputs in Quickplay. Your kit needs to send signals STAGE TOUR can see.
+*Several MIDI notes can play Red Drum. Edit just the note you want to change, or add a second pad to the same drum.*
 
-## Found a bug?
-**Controls missing?** Check for `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` in the game folder. Make sure you haven’t put one BepInEx folder inside another.
+**Why does my snare say Bongo (60)?** The number is the MIDI note your kit sends. The name comes from the [General MIDI](https://www.cs.cmu.edu/~music/cmp/archives/cmsip/readings/GMSpecs_PercMap.htm) drum chart. If hitting your snare sends note 60, you can still assign it to Red Drum.
 
-**Device missing?** Check **Manually Select**. The editor can only bind inputs the game receives.
+**Two pads trigger the same drum?** If they send the same note on the same MIDI port, give them different note numbers on your drum module first. Then bind each pad separately.
 
-**Want your old controls back?** Pick the original layout under **Change Control Scheme**. To reset a copy, select it and open **Change Control Scheme** again. Choose **Reset current scheme** to restore every action in that copy.
+## Calibrate an instrument
+
+Join with the instrument you want to use, then open **Settings → Controls → Instrument Calibration**. If several devices are listed, choose the one you play. For a MIDI kit paired to a gamepad, choose the kit.
+
+![Instrument Calibration in the Controls tab](images/Calibration.jpg)
+
+- **Calibrate instrument** opens the game’s guided test. Follow the prompts and review the result when you return to Controls.
+- **Adjust timing manually** lets you change the value in 1 ms steps. If you already know your timing, choose **Enter a number** and type a whole number from 0 to 999.
+
+Choose **Save timing** and try a familiar song in Quickplay. Anyone who plays that instrument uses the saved value, including guests. This applies to Guitar, Arcade and Drums. Audio, video and microphone calibration stay separate.
+
+### Fine-tune in Quickplay
+
+Between songs, open **Player’s Settings → Advanced Settings**. Check the label beside the slider before you adjust it.
+
+- **An instrument name** means you’re changing the timing for everyone who uses that instrument. Controls and Quickplay share this value and remember it after you restart.
+- **Timing · Player** means the change applies only to your player.
+
+![Quickplay timing for the keyboard named Studio Keys](images/Quickplay.jpg)
+
+*Studio Keys is the name of the keyboard. Moving this slider changes its timing for anyone who plays it.*
+
+If you use the game’s input calibration test, accepting the result updates whichever timing is active. If you start the test from **Instrument Calibration**, review the result and choose **Save timing** to apply it.
+
+### Matching instruments
+
+If you have two identical guitars, use **Rename instrument** to give each one a name you’ll recognise. If the game can’t tell them apart and they have different timings, choose **Match now** at the main menu. Select a saved name and press a fret on the matching guitar. For drums or a controller, hit a pad or press a button.
+
+You may need to match them again after reconnecting. Choose **Later** to use player timing until you match the device in **Instrument Calibration**. If the saved timings are identical, the game applies that value automatically.
+
+![Match identical devices at the main menu](images/Match.jpg)
+
+Some drivers list wired and wireless connections as separate devices. If a new device appears when you switch connections, calibrate it once on that connection.
+
+**Prefer each player’s own timing?** Choose **Use player timing** and confirm. This clears the timing saved for the instrument and keeps its name and bindings. Saving **0 ms** gives everyone using that instrument a fixed value of zero.
+
+## Troubleshooting
+
+**Controls missing?** If Steam just updated, check whether the [latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) supports your game build. Then look for `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` in the game folder. Make sure you haven’t put one BepInEx folder inside another.
+
+**Device missing?** For bindings, check **Manually Select**. For timing, join with the device first. The editor can only bind inputs the game receives.
+
+**Want your original controls back?** Choose the original layout under **Change Control Scheme** to switch back without losing your copy. To reset the copy itself, select it, reopen **Change Control Scheme** and choose **Reset current scheme**. This resets every action in that copy.
 
 **Can’t navigate the menu?** Close the game and rename `BepInEx\config\StageTourRebinding` to `StageTourRebinding.saved`. This keeps your files while you try the original controls again.
 
+**Moving to another PC?** Close STAGE TOUR and copy `BepInEx\config\StageTourRebinding`. Your bindings are in `Schemes.json`. Your instrument names and timing are in `Instruments.json`.
+
 **Removing Rebinding?** Switch to an original layout, close the game and remove `BepInEx\plugins\StageTourRebinding`. Keep the shared loader for Custom Songs and other mods. Keep your configuration folder if you want your layouts and instrument timings later.
 
-If you hit a bug, [open an issue on GitHub](https://github.com/CryingLaughing/StageTourRebinding/issues). Tell me the game build, mod version, device, scheme, action you changed and what happened in a song.
+**Still having trouble?** [Report the issue on GitHub](https://github.com/CryingLaughing/StageTourRebinding/issues). Include your game build, mod version, device model, the steps you took and what happened. For a timing issue, include the saved value and whether you switched players or reconnected the device.
 
-I’m sharing this community mod for noncommercial use under the [project’s licence](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LICENSE), with attribution to CryingLaughing.
+This unofficial mod adapts the Settings integration and Fret Pick artwork from [STAGE TOUR Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs). I’m sharing it for noncommercial use under the [project’s licence](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LICENSE), with attribution to CryingLaughing.
 
 **Development disclosure**
 
