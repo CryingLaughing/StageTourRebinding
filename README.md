@@ -94,3 +94,7 @@ If a device is missing, check **Manually Select**. You can only bind inputs that
 This unofficial community mod adapts the Settings integration and Fret Pick artwork from [STAGE TOUR Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs). It is free for noncommercial use with attribution to [CryingLaughing](https://github.com/CryingLaughing). Keep the [licence and required notices](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LICENSE) with your copy.
 
 [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md) · [Loader notices](https://github.com/CryingLaughing/StageTourRebinding/tree/main/LoaderNotices) · [Mod and loader sources](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
+
+## About this project
+
+I wanted each player on the same PC to be able to change their controls without affecting anyone else’s layout. I guided the design and testing, and AI tools wrote much of the code.

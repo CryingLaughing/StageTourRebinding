@@ -142,4 +142,4 @@ This unofficial mod adapts the Settings integration and Fret Pick artwork from [
 
 **Development disclosure**
 
-I used AI tools extensively to develop STAGE TOUR Rebinding.
+I guided the design and testing of STAGE TOUR Rebinding. AI tools wrote much of the code.
