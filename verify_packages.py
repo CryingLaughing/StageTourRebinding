@@ -23,6 +23,11 @@ def must_reject(check, *args):
 def negative_tests(files, dll, scratch):
     # Alter only in-memory copies and a temporary ZIP.
     manifest = json.loads(files["manifest.json"])
+    for dependencies in (None, [], ["BepInEx-BepInExPack-5.4.2100"], [release.THUNDERSTORE_LOADER] * 2):
+        invalid_manifest = dict(manifest, dependencies=dependencies)
+        if dependencies is None:
+            del invalid_manifest["dependencies"]
+        must_reject(release.validate, {**files, "manifest.json": json.dumps(invalid_manifest).encode()}, dll)
     current_tag = f"/releases/download/v{manifest['version_number']}/".encode()
     manifest["version_number"] += ".0"
     for name, bad in (
@@ -81,6 +86,14 @@ def verify(plugin, output):
                 for name in paths:
                     if name == plugin_path:
                         wanted = dll
+                    elif name == folder + "manifest.json":
+                        manual = dict(json.loads(packages["source"]["manifest.json"]), dependencies=[])
+                        require(json.loads(archive.read(name)) == manual, "Invalid manual install metadata")
+                        wanted = packages[suffix][name]
+                    elif suffix == "thunderstore" and name == "README.md":
+                        wanted = packages[suffix][name]
+                        require(b"BepInExPack IL2CPP" in wanted and b"Start modded" in wanted
+                                and b"## Install on Windows" not in wanted, "Invalid mod manager instructions")
                     else:
                         source = name.removeprefix(folder)
                         wanted = (release.ROOT / source).read_bytes()

@@ -11,6 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 NAME = "StageTourRebinding"
 REPOSITORY = f"https://github.com/CryingLaughing/{NAME}"
+THUNDERSTORE_LOADER = "BepInEx-BepInExPack_IL2CPP-6.0.788"
 FOLDER = f"BepInEx/plugins/{NAME}/"
 PLUGIN = FOLDER + NAME + ".dll"
 METADATA = ("LICENSE", "README.md", "icon.png", "manifest.json")
@@ -60,7 +61,7 @@ def validate(files, dll):
         raise ValueError("Expected a three-part numeric version")
     if (manifest["name"] != NAME or manifest["website_url"] != REPOSITORY or
             not re.fullmatch(r"[^\r\n]{1,250}", manifest["description"]) or
-            manifest["dependencies"] != []):
+            manifest.get("dependencies") != [THUNDERSTORE_LOADER]):
         raise ValueError("Unexpected package metadata")
     header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + struct.pack(">II", 256, 256)
     if not files["icon.png"].startswith(header):
@@ -102,6 +103,37 @@ def validate(files, dll):
     return version
 
 
+def manager_readme(data):
+    """Keep the shared player guide and provide installation steps for mod managers."""
+    text = data.decode("utf-8-sig").replace("\r\n", "\n")
+    opening, install = text.split("## Install on Windows\n", 1)
+    manual, guide = install.split("## Calibrate an instrument\n", 1)
+    builds = manual.strip().splitlines()[0].replace("on Steam for Windows x64", "for Windows x64 on Steam")
+    steps = f"""## Install with a mod manager
+
+{builds}
+
+1. Close the game. Open r2modman or Thunderstore Mod Manager, select **STAGE TOUR** and choose a profile.
+2. Find **{NAME}** in the online catalogue. Download it with its **BepInExPack IL2CPP** dependency.
+3. Select **Start modded** in that profile. The first launch can take longer while BepInEx prepares the game.
+4. Open **Settings → Controls** in the game.
+
+You can install Custom Songs and Rebinding in the same profile. Each mod also works on its own. Use the manager for updates and removal.
+
+**Already installed manually?** Follow the [GitHub instructions]({REPOSITORY}#install-on-windows) to update your existing installation. Avoid installing a second copy through a manager.
+
+## Calibrate an instrument
+"""
+    guide = guide.replace("by copying `BepInEx", "by opening your profile folder and copying `BepInEx")
+    guide = re.sub(r"^- \*\*Controls missing\?\*\*.*$",
+                   "- **Controls missing?** Enable Rebinding and BepInExPack IL2CPP in the same profile and select **Start modded**.",
+                   guide, flags=re.MULTILINE)
+    guide = re.sub(r"^- \*\*Uninstall\*\*.*$",
+                   "- **Uninstall** by switching back to an original scheme, closing the game and removing Rebinding from the profile. Keep BepInEx if other mods need it.",
+                   guide, flags=re.MULTILINE)
+    return (opening + steps + guide).encode("utf-8")
+
+
 def packages(plugin):
     if plugin.name != NAME + ".dll" or not plugin.is_file() or plugin.is_symlink():
         raise ValueError("Supply a regular StageTourRebinding.dll")
@@ -110,6 +142,10 @@ def packages(plugin):
     version = validate(files, dll)
     windows = {FOLDER + name: files[name] for name in METADATA}
     thunderstore = {name: files[name] for name in METADATA}
+    # Manual installs use the separate Windows loader, outside the manager's dependency graph.
+    manual = dict(json.loads(files["manifest.json"]), dependencies=[])
+    windows[FOLDER + "manifest.json"] = (json.dumps(manual, indent=2, ensure_ascii=False) + "\n").encode()
+    thunderstore["README.md"] = manager_readme(files["README.md"])
     windows[PLUGIN] = thunderstore[PLUGIN] = dll
     return version, {"MOD-ONLY-Update-win-x64": windows, "source": files, "thunderstore": thunderstore}
 

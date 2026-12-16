@@ -40,7 +40,9 @@ py -3.12 -B .\package_release.py --plugin .\Runtime\StageTourRebinding.dll --out
 py -3.12 -B .\verify_packages.py --plugin .\Runtime\StageTourRebinding.dll --output .\release
 ```
 
-Use **MOD-ONLY** to update Rebinding or add it to an existing Custom Songs or BepInEx installation. It installs only under `BepInEx/plugins/StageTourRebinding`. The separate Thunderstore archive has its required metadata at the root. The source ZIP includes the editable code, build instructions, artwork, loader notices and packaging tools. These three ZIPs contain no game or loader binaries.
+Use **MOD-ONLY** to update Rebinding or add it to an existing Custom Songs or BepInEx installation. It installs only under `BepInEx/plugins/StageTourRebinding`. The source ZIP includes the editable code, build instructions, artwork, loader notices and packaging tools.
+
+The **Thunderstore** ZIP uses the root `manifest.json` to request `BepInEx-BepInExPack_IL2CPP-6.0.788` from the mod manager. It includes installation steps for manager profiles. Manual ZIPs omit the manager dependency and keep the Windows instructions. MOD-ONLY, source and Thunderstore contain no game or loader binaries.
 
 ## Optional FULL package for clean installs
 
