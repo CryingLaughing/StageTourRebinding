@@ -160,6 +160,6 @@ Some drivers list wired and wireless connections as separate devices. If a new d
 
 This unofficial mod adapts the Settings integration and Fret Pick artwork from [STAGE TOUR Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs). I’m sharing it for noncommercial use under the [project’s licence](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LICENSE), with attribution to CryingLaughing.
 
-**Development disclosure**
+**AI disclosure**
 
-I guided the design and testing of STAGE TOUR Rebinding. AI tools wrote much of the code.
+AI tools wrote all the original code for STAGE TOUR Rebinding. My role was to direct the design and testing.

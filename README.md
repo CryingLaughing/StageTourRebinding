@@ -109,6 +109,8 @@ This unofficial community mod adapts the Settings integration and Fret Pick artw
 
 [Build from source](https://github.com/CryingLaughing/StageTourRebinding/blob/main/BUILD.md) · [Loader notices](https://github.com/CryingLaughing/StageTourRebinding/tree/main/LoaderNotices) · [Mod and loader sources](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
 
-## About this project
+## AI disclosure
 
-I wanted each player on the same PC to be able to change their controls without affecting anyone else’s layout. I guided the design and testing, and AI tools wrote much of the code.
+**AI tools wrote all the original code for this mod.** I didn’t write any code myself.
+
+I wanted each player on the same PC to be able to change their controls without affecting anyone else’s layout. I decided how the mod should work, tested it in-game and gave feedback on what needed changing.
