@@ -2,6 +2,8 @@
 
 Change your controls in STAGE TOUR, save a layout for each player and fine-tune the timing of each instrument. Includes setup for keyboards, guitars, controllers and MIDI drums on Windows.
 
+[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/)  •  [Install with r2modman](#install-with-a-mod-manager)  •  [Change a binding](#change-a-binding)  •  [Calibrate an instrument](#calibrate-an-instrument)
+
 ## What the mod does
 
 Open **Settings → Controls** to change what a button does or adjust when the game registers a hit.
@@ -9,8 +11,6 @@ Open **Settings → Controls** to change what a button does or adjust when the g
 **Control Configuration** lets you copy a layout and edit the copy. You can move the five frets to Z, X, C, V and B, put Stage Power on a different button or change which pad plays Red Drum. The original layout stays available.
 
 **Instrument Calibration** saves a timing adjustment for a particular instrument. Pass your guitar to another player and the timing goes with it.
-
-[**Download the mod on GitHub**](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)  •  [Change a binding](#change-a-binding)  •  [Calibrate an instrument](#calibrate-an-instrument)
 
 ![Green Fret assigned to Z in Control Configuration](images/Bindings.jpg)
 
@@ -20,7 +20,29 @@ Open **Settings → Controls** to change what a button does or adjust when the g
 
 **Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
-**Controls disappeared after a game update?** If you already have Rebinding, close STAGE TOUR and install the **MOD-ONLY** ZIP from [the latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place.
+### Install with a mod manager
+
+Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](#manual-install-from-github) to avoid loading a second copy.
+
+1. Close STAGE TOUR. On [r2modman by ebkr](https://thunderstore.io/package/ebkr/r2modman/), choose **Download**. Open the ZIP and run **r2modman Setup**. The **Risk of Rain 2** page hosts the manager for all supported games.
+2. Open r2modman and let the game list load. Search for **STAGE TOUR** and choose **Select game**. If asked, choose **Steam → Select platform**.
+3. Choose **Default → Select** or open your usual profile. A profile is the set of mods you play with.
+4. Open **Online** and search for **StageTourRebinding** by **CryingLaughing**. Choose **Download**, leave the latest version selected and click **Download with dependencies**. r2modman installs the required BepInEx loader for you.
+5. Choose **Start modded** in r2modman each time you play. Join with your device and open **Settings → Controls** in the game.
+
+**To update**, close the game and open the same profile. Under **Installed**, expand **StageTourRebinding**. If **Update** appears, choose it, then **Download with dependencies**. Use **Update all** only if you want to update every mod in that profile.
+
+**Want both mods?** Install [Custom Songs](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourCustomSongs/) in the same profile. They share one loader.
+
+**STAGE TOUR missing?** Choose **Retry game list update** if r2modman couldn’t load the list.
+
+![Control Configuration and Instrument Calibration in Settings](images/Controls.jpg)
+
+*Highlight Controls to check your player, instrument and current scheme before opening the editor. Select **Control Configuration** to edit bindings or **Instrument Calibration** to adjust timing.*
+
+### Manual install from GitHub
+
+If you installed with r2modman, [skip to changing a binding](#change-a-binding). For a manual installation, open the [latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place when you update.
 
 Choose **one ZIP** based on what’s already in your game folder.
 
@@ -32,10 +54,6 @@ Choose **one ZIP** based on what’s already in your game folder.
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
 1. Open the ZIP and drag its contents into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Leave other plugins and settings in place.
 1. Launch the game through Steam. The first launch can take a little longer. Join with your device and open **Settings → Controls**.
-
-![Control Configuration and Instrument Calibration in Settings](images/Controls.jpg)
-
-*Highlight Controls to check your player, instrument and current scheme before opening the editor. Select **Control Configuration** to edit bindings or **Instrument Calibration** to adjust timing.*
 
 **Unsure which loader you have?** If you see BepInEx, winhttp.dll, doorstop_config.ini or a dotnet folder, check the [installation instructions](https://github.com/CryingLaughing/StageTourRebinding#install-on-windows) first. Never overwrite an existing loader.
 
@@ -124,7 +142,9 @@ Some drivers list wired and wireless connections as separate devices. If a new d
 
 ## Troubleshooting
 
-**Controls missing?** If Steam just updated, check whether the [latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) supports your game build. Then look for `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` in the game folder. Make sure you haven’t put one BepInEx folder inside another.
+**Controls missing?** If Steam just updated, check whether the [latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) supports your game build. In r2modman, check that Rebinding and BepInExPack IL2CPP are enabled under **Installed** in the same profile. Choose **Start modded**. For a manual install, look for `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` in the game folder. Make sure you haven’t put one BepInEx folder inside another.
+
+**Where are my saved layouts?** In r2modman choose **Settings → Browse profile folder**. For a manual install, open the game folder. Your files are in `BepInEx\config\StageTourRebinding`.
 
 **Device missing?** For bindings, check **Manually Select**. For timing, join with the device first. The editor can only bind inputs the game receives.
 
@@ -134,7 +154,7 @@ Some drivers list wired and wireless connections as separate devices. If a new d
 
 **Moving to another PC?** Close STAGE TOUR and copy `BepInEx\config\StageTourRebinding`. Your bindings are in `Schemes.json`. Your instrument names and timing are in `Instruments.json`.
 
-**Removing Rebinding?** Switch to an original layout, close the game and remove `BepInEx\plugins\StageTourRebinding`. Keep the shared loader for Custom Songs and other mods. Keep your configuration folder if you want your layouts and instrument timings later.
+**Removing Rebinding?** Switch to an original layout and close the game. In r2modman, uninstall Rebinding under **Installed**. For a manual install, remove `BepInEx\plugins\StageTourRebinding`. Keep the shared loader for Custom Songs and other mods. Keep your configuration folder if you want your layouts and instrument timings later.
 
 **Still having trouble?** [Report the issue on GitHub](https://github.com/CryingLaughing/StageTourRebinding/issues). Include your game build, mod version, device model, the steps you took and what happened. For a timing issue, include the saved value and whether you switched players or reconnected the device.
 

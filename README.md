@@ -2,15 +2,28 @@
 
 Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings → Controls**. Save a layout for each player and set the timing for each instrument.
 
-[Player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a bug](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
+[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/) · [Player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a bug](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
 
 ## Install on Windows
 
 **Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
-**Controls disappeared after a game update?** If you already have Rebinding, close STAGE TOUR and install the **MOD-ONLY** ZIP from [the latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place.
+Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md#manual-install-from-github) to avoid loading a second copy.
 
-Choose **one ZIP** for your installation.
+1. Close STAGE TOUR. On [r2modman by ebkr](https://thunderstore.io/package/ebkr/r2modman/), choose **Download**. Open the ZIP and run **r2modman Setup**. The **Risk of Rain 2** page hosts the manager for all supported games.
+2. Open r2modman and let the game list load. Search for **STAGE TOUR** and choose **Select game**. If asked, choose **Steam → Select platform**.
+3. Choose **Default → Select** or open your usual profile. A profile is the set of mods you play with.
+4. Open **Online** and search for **StageTourRebinding** by **CryingLaughing**. Choose **Download**, leave the latest version selected and click **Download with dependencies**. r2modman installs the required BepInEx loader for you.
+5. Choose **Start modded** in r2modman each time you play. Join with your device and open **Settings → Controls** in the game.
+
+**To update**, close the game and open the same profile. Under **Installed**, expand **StageTourRebinding**. If **Update** appears, choose it, then **Download with dependencies**. Use **Update all** only if you want to update every mod in that profile.
+
+**Want both mods?** Install [Custom Songs](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourCustomSongs/) in the same profile. They share one loader.
+
+<details>
+<summary><strong>Manual installation and updates with GitHub ZIPs</strong></summary>
+
+If you installed Rebinding manually, update with **MOD-ONLY**. Your saved layouts, instrument names and timings stay in place.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
@@ -25,8 +38,7 @@ Choose **one ZIP** for your installation.
 
 **Using both mods?** Rebinding and [STAGE TOUR Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs) share one loader. Install FULL once, then use the other mod’s MOD-ONLY ZIP. Each mod keeps its files in its own plugin folder.
 
-<details>
-<summary><strong>Check an existing loader or install BepInEx separately</strong></summary>
+**Check an existing loader or install BepInEx separately**
 
 The tested loader is **BepInEx 6.0.0-be.793** for Unity IL2CPP on Windows x64. If you see `BepInEx`, `winhttp.dll`, `doorstop_config.ini` or `dotnet` and are unsure what’s installed, check the [loader setup](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html) before proceeding. Never overwrite an existing loader.
 
@@ -82,10 +94,12 @@ If a device is missing, check **Manually Select**. You can only bind inputs that
 ## Reset, recovery and removal
 
 - **Switch back** by choosing the original layout under **Change Control Scheme**. To reset a copy, select it, reopen **Change Control Scheme** and choose **Reset current scheme**. This restores every action in that copy.
+- **Find your files** in r2modman under **Settings → Browse profile folder**. For a manual install, open the game folder.
 - **Back up your settings** by copying `BepInEx\config\StageTourRebinding` with the game closed. The mod keeps layouts in `Schemes.json` and instrument names and timing in `Instruments.json`. If a file is unreadable, it tries the previous valid `.bak` file.
 - **Can’t navigate?** Close the game and rename the configuration folder to `StageTourRebinding.saved`. This preserves your files while you return to the original layouts.
-- **Controls missing?** Check for exactly one `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` under the game folder. If Steam has updated again, check that your mod release supports the installed game build.
-- **Uninstall** by switching back to an original scheme, closing the game and removing only `BepInEx\plugins\StageTourRebinding`. Keep the shared loader for other mods and the configuration folder for your saved layouts.
+- **STAGE TOUR missing?** Choose **Retry game list update** if r2modman couldn’t load the list.
+- **Controls missing?** In **Installed**, enable Rebinding and BepInExPack IL2CPP in the same profile and choose **Start modded**. For a manual install, check for exactly one `BepInEx\plugins\StageTourRebinding\StageTourRebinding.dll` in the game folder. Check that your mod version supports your game build.
+- **Uninstall** by switching back to an original scheme and closing the game. Remove Rebinding from the profile in r2modman. For a manual install, remove only `BepInEx\plugins\StageTourRebinding`. Keep the shared loader and your configuration folder.
 
 ## Support and licence
 
