@@ -2,7 +2,7 @@
 
 Change your controls in STAGE TOUR, save a layout for each player and fine-tune the timing of each instrument. Includes setup for keyboards, guitars, controllers and MIDI drums on Windows.
 
-[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/)  •  [Install with r2modman](#install-with-a-mod-manager)  •  [Change a binding](#change-a-binding)  •  [Calibrate an instrument](#calibrate-an-instrument)
+[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/) · [**Nexus Mods**](https://www.nexusmods.com/stagetour/mods/17) · [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) · [Install with r2modman](#install-with-a-mod-manager) · [Change a binding](#change-a-binding) · [Calibrate an instrument](#calibrate-an-instrument)
 
 ## What the mod does
 
@@ -22,7 +22,7 @@ Open **Settings → Controls** to change what a button does or adjust when the g
 
 ### Install with a mod manager
 
-Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](#manual-install-from-github) to avoid loading a second copy.
+Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](#manual-install-from-github-or-nexus-mods) to avoid loading a second copy.
 
 1. Close STAGE TOUR. On [r2modman by ebkr](https://thunderstore.io/package/ebkr/r2modman/), choose **Download**. Open the ZIP and run **r2modman Setup**. The **Risk of Rain 2** page hosts the manager for all supported games.
 2. Open r2modman and let the game list load. Search for **STAGE TOUR** and choose **Select game**. If asked, choose **Steam → Select platform**.
@@ -40,9 +40,11 @@ Use **r2modman** to install and update Rebinding without copying files into the 
 
 *Highlight Controls to check your player, instrument and current scheme before opening the editor. Select **Control Configuration** to edit bindings or **Instrument Calibration** to adjust timing.*
 
-### Manual install from GitHub
+<a id="manual-install-from-github"></a>
 
-If you installed with r2modman, [skip to changing a binding](#change-a-binding). For a manual installation, open the [latest GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest). Your saved layouts, instrument names and timings stay in place when you update.
+### Manual install from GitHub or Nexus Mods
+
+If you installed with r2modman, [skip to changing a binding](#change-a-binding). Your saved layouts, instrument names and timings stay in place when you update.
 
 Choose **one ZIP** based on what’s already in your game folder.
 
@@ -50,6 +52,8 @@ Choose **one ZIP** based on what’s already in your game folder.
 - **FULL – First Install** if the game has no mods or loader. It includes BepInEx. Rebinding and Custom Songs share one loader, so you only need FULL once.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.3/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+
+On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main **Manual** button downloads **FULL**. If you already have BepInEx, open **Files** and choose **MOD-ONLY**. The [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) has the same two ZIPs.
 
 1. Close STAGE TOUR. In your Steam Library, right-click the game and choose **Manage → Browse local files**.
 1. Open the ZIP and drag its contents into the folder containing `StageTour.exe`. For MOD-ONLY, merge the **BepInEx** folders and replace only matching Rebinding files. Leave other plugins and settings in place.

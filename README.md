@@ -2,13 +2,13 @@
 
 Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings → Controls**. Save a layout for each player and set the timing for each instrument.
 
-[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/) · [Player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a bug](https://github.com/CryingLaughing/StageTourRebinding/issues) · [Latest release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
+[**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/) · [**Nexus Mods**](https://www.nexusmods.com/stagetour/mods/17) · [Player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a bug](https://github.com/CryingLaughing/StageTourRebinding/issues) · [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
 
 ## Install on Windows
 
 **Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
-Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md#manual-install-from-github) to avoid loading a second copy.
+Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md#manual-install-from-github-or-nexus-mods) to avoid loading a second copy.
 
 1. Close STAGE TOUR. On [r2modman by ebkr](https://thunderstore.io/package/ebkr/r2modman/), choose **Download**. Open the ZIP and run **r2modman Setup**. The **Risk of Rain 2** page hosts the manager for all supported games.
 2. Open r2modman and let the game list load. Search for **STAGE TOUR** and choose **Select game**. If asked, choose **Steam → Select platform**.
@@ -21,11 +21,13 @@ Use **r2modman** to install and update Rebinding without copying files into the 
 **Want both mods?** Install [Custom Songs](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourCustomSongs/) in the same profile. They share one loader.
 
 <details>
-<summary><strong>Manual installation and updates with GitHub ZIPs</strong></summary>
+<summary><strong>Manual installation and updates from GitHub or Nexus Mods</strong></summary>
 
 If you installed Rebinding manually, update with **MOD-ONLY**. Your saved layouts, instrument names and timings stay in place.
 
 **Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/FirstInstall.txt). You must read and agree to both Microsoft licences for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/main/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+
+On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main **Manual** button downloads **FULL**. If you already have BepInEx, open **Files** and choose **MOD-ONLY**. The GitHub links below offer the same two ZIPs.
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
