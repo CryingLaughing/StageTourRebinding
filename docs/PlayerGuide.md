@@ -19,9 +19,9 @@ Change your controls in STAGE TOUR, save a layout for each player and fine-tune 
 
 ## Install on Windows
 
-**Rebinding 1.3.4** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+**Rebinding 1.3.5** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
-A red warning at the top of the main menu means the mod is untested on your game version. It still tries to load. If something stops working after a game update, check for a mod update before continuing.
+A red warning above the main menu names any mod that hasn’t been tested on your game version. Custom Songs and Rebinding share one warning when both are untested. The mods still try to load. If something stops working after a game update, check for a mod update.
 
 ### Install with a mod manager
 
@@ -54,7 +54,7 @@ Choose **one ZIP** based on what’s already in your game folder.
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this even when you’re adding Rebinding to Custom Songs for the first time.
 - **FULL – First Install** if the game has no mods or loader. It includes BepInEx. Rebinding and Custom Songs share one loader, so you only need FULL once.
 
-**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.4/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.4/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.4/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main **Manual** button downloads **FULL**. If you already have BepInEx, open **Files** and choose **MOD-ONLY**. The [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) has the same two ZIPs.
 

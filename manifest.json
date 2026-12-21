@@ -1,6 +1,6 @@
 {
   "name": "StageTourRebinding",
-  "version_number": "1.3.4",
+  "version_number": "1.3.5",
   "website_url": "https://github.com/CryingLaughing/StageTourRebinding",
   "description": "Rebind your keyboard, controller, guitar, drums or MIDI pads in STAGE TOUR. Save player layouts and adjust each instrument’s timing from Controls or Quickplay.",
   "dependencies": [
