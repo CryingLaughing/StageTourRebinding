@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TourKeys;
 
-[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.3.3")]
+[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.3.4")]
 public sealed class RebindingPlugin:BasePlugin
 {
     public override void Load()
@@ -24,8 +24,8 @@ public sealed class RebindingPlugin:BasePlugin
             string metadata=Convert.ToHexString(sha.ComputeHash(file));
             if(metadata!=build27266962 && metadata!=build27382270)
             {
-                Log.LogWarning("Rebinding disabled. This version supports Stage Tour builds 27266962 and 27382270.");
-                return;
+                Log.LogWarning($"Rebinding is untested on this STAGE TOUR build ({metadata}). Attempting to load.");
+                BuildWarning.Install(Log);
             }
         }
         catch(Exception error) when(error is IOException or UnauthorizedAccessException or CryptographicException)

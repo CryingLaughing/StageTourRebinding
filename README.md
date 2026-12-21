@@ -22,7 +22,9 @@ Customise your controls in **Settings → Controls**. Save a layout for each pla
 
 ## Install on Windows
 
-**Rebinding 1.3.3** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+**Rebinding 1.3.4** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+
+A red warning at the top of the main menu means the mod is untested on your game version. It still tries to load. If something stops working after a game update, check for a mod update before continuing.
 
 Use **r2modman** to install and update Rebinding without copying files into the game folder. Already installed mods by hand? [Use the manual instructions](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md#manual-install-from-github-or-nexus-mods) to avoid loading a second copy.
 
@@ -47,7 +49,7 @@ On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
-| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.3/StageTourRebinding-1.3.3-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.3/StageTourRebinding-1.3.3-MOD-ONLY-Update-win-x64.zip) |
+| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.4/StageTourRebinding-1.3.4-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.4/StageTourRebinding-1.3.4-MOD-ONLY-Update-win-x64.zip) |
 | **FULL** includes Rebinding and BepInEx. Use it only if you have no mod loader. | **MOD-ONLY** is for anyone with [Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs), Rebinding or compatible BepInEx already installed. |
 
 1. Close STAGE TOUR. In Steam, right-click the game and choose **Manage → Browse local files**. Find `StageTour.exe`.

@@ -1,4 +1,4 @@
-# Build STAGE TOUR Rebinding 1.3.3
+# Build STAGE TOUR Rebinding 1.3.4
 
 Use Windows x64 Steam build **27382270** or **27266962**, BepInEx **6.0.0-be.793** for Unity IL2CPP and the .NET SDK. The reference compiler is Roslyn from SDK 9.0.304 with C# 11. Launch the game once with the loader installed to generate its interop assemblies. Close it before building.
 
@@ -9,7 +9,7 @@ $game = Read-Host 'Folder containing StageTour.exe'
 .\Runtime\Build.ps1 -GameRoot $game
 ```
 
-The build reads references from `dotnet`, `BepInEx\core` and `BepInEx\interop` inside that game folder. It compiles only the C# files in `Runtime`. Copy `Runtime\StageTourRebinding.dll` to `BepInEx\plugins\StageTourRebinding\` to try the build. The plugin checks the IL2CPP metadata at startup. Review the native menu callbacks, input layouts and player lifecycle before supporting a different game version.
+The build reads references from `dotnet`, `BepInEx\core` and `BepInEx\interop` inside that game folder. It compiles only the C# files in `Runtime`. Copy `Runtime\StageTourRebinding.dll` to `BepInEx\plugins\StageTourRebinding\` to try the build. An unknown IL2CPP metadata hash triggers a red main-menu warning. The plugin still attempts to load. Review the native menu callbacks, input layouts and player lifecycle before supporting a different game version.
 
 ## Verify the build
 
