@@ -6,11 +6,12 @@ Change your controls in STAGE TOUR, save a layout for each player and fine-tune 
 
 ## What the mod does
 
-Open **Settings → Controls** to change what a button does or adjust when the game registers a hit.
-
-**Control Configuration** lets you copy a layout and edit the copy. You can move the five frets to Z, X, C, V and B, put Stage Power on a different button or change which pad plays Red Drum. The original layout stays available.
-
-**Instrument Calibration** saves a timing adjustment for a particular instrument. Pass your guitar to another player and the timing goes with it.
+- [**Change a binding**](#change-a-binding) — Copy a preset, add inputs and set up separate player layouts.
+- [**Set up drums and MIDI**](#drums-and-midi) — Assign pads and pedals by playing them.
+- [**Calibrate an instrument**](#calibrate-an-instrument) — Save its timing for anyone who plays it.
+- [**Adjust timing in Quickplay**](#fine-tune-in-quickplay) — Check whether the slider applies to a player or an instrument.
+- [**Match identical devices**](#matching-instruments) — Name each instrument and pair it with the correct timing.
+- [**Restore a layout**](#troubleshooting) — Switch back to a preset or reset a copy.
 
 ![Green Fret assigned to Z in Control Configuration](images/Bindings.jpg)
 

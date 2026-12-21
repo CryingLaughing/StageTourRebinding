@@ -1,8 +1,24 @@
 # ![STAGE TOUR Rebinding](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/rebinding.png)
 
-Remap your keyboard, controller, guitar, drum kit or MIDI pads in **Settings → Controls**. Save a layout for each player and set the timing for each instrument.
+Customise your controls in **Settings → Controls**. Save a layout for each player and fine-tune the timing of each instrument without editing configuration files.
 
 [**Rebinding on Thunderstore**](https://thunderstore.io/c/stage-tour/p/CryingLaughing/StageTourRebinding/) · [**Nexus Mods**](https://www.nexusmods.com/stagetour/mods/17) · [Player guide](https://github.com/CryingLaughing/StageTourRebinding/blob/main/docs/PlayerGuide.md) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3855372559) · [Report a bug](https://github.com/CryingLaughing/StageTourRebinding/issues) · [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest)
+
+## Features
+
+- **In-game editing** — Change bindings in **Settings → Controls** using the game’s own menus.
+- **Devices** — Choose a keyboard, controller, guitar, drum kit or MIDI pads.
+- **Custom layouts** — Copy a preset, name your layout and switch back to the original whenever you like.
+- **Local multiplayer** — Give each player a separate layout so changing one player’s controls leaves the others alone.
+- **Multiple inputs** — Use **Add New Binding** to assign another key, button or pad to the same action.
+- **Conflicting inputs** — Edit or remove a binding, keep both assignments or swap them when available.
+- **Separate controls** — Lead and Groove share a Guitar layout. Set up Drums, each Arcade layout and menu navigation separately.
+- **MIDI drums** — Strike a pad or press a pedal to bind it. Several MIDI notes can trigger the same drum.
+- **Instrument calibration** — Run the guided test or adjust timing manually in 1 ms steps. The saved timing follows the instrument between players.
+- **Quickplay adjustments** — Fine-tune timing between songs in **Player’s Settings → Advanced Settings**.
+- **Instrument names** — Give each device a name you’ll recognise when selecting it.
+- **Identical devices** — Use **Match now** to tell two matching instruments apart when they need different timings.
+- **Saved settings** — Keep your layouts, instrument names and timing adjustments between sessions.
 
 ## Install on Windows
 
