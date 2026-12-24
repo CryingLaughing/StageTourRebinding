@@ -51,10 +51,12 @@ internal static class Polish
         }
     }
     static int layoutFrame;
+    static bool updateHeader;
     static void Updated(BindingsList __instance)
     {
         refreshed=__instance;
         layoutFrame=Time.frameCount+2;
+        updateHeader=true;
     }
     // Native scrolling recycles both kinds of row. The IL2CPP list provider
     // may inline Initialize, so invalidate the visible group on a pool change.
@@ -66,6 +68,7 @@ internal static class Polish
 
     internal static void Tick()
     {
+        EditorInput.RestoreFocus();
         ControlsArt.Tick();
         if(listening is not null&&Time.frameCount>=hintFrame)
         {
@@ -94,7 +97,13 @@ internal static class Polish
         refreshed=null;
         if(!list||!list.isActiveAndEnabled)return;
         SchemeStore.CheckDevice(list._page);
-        ControlsArt.Page(list._page);
+        // The row pool turns over on scroll. Only a list refresh changes
+        // the preview, hardware or scheme displayed above the rows.
+        if(updateHeader)
+        {
+            updateHeader=false;
+            ControlsArt.Page(list._page);
+        }
         foreach(var row in list.GetComponentsInChildren<ActionNavItem>(false))ControlsArt.ActionRow(row);
         foreach(var row in list.GetComponentsInChildren<BindingNavItem>(false))Row(row);
     }
@@ -119,7 +128,7 @@ internal static class Polish
             postfix: new HarmonyMethod(typeof(Polish), nameof(Row)));
     }
 
-    private static string Text(string key, string fallback) =>
+    internal static string Text(string key, string fallback) =>
         LocalizationManager.TryGetLocalizedKey(key, out string value) &&
         !string.IsNullOrWhiteSpace(value) && value != key ? value : fallback;
 
@@ -170,13 +179,26 @@ internal static class Polish
                     break;
                 }
         }
-        else if (device == "MidiDevice" && page.SelectedActionMap?.name == "FourLaneDrums" && __instance._action != null)
+        else if (__instance._action != null && page.SelectedDevice!=null)
         {
             var bindings = __instance._action.bindings;
             int index = __instance._bindingIndex;
             if ((uint)index >= (uint)bindings.Count) return;
-            var hint = DrumLabel(bindings[index].effectivePath);
-            if (hint != null) label.text = hint;
+            var path=bindings[index].effectivePath;
+            if(string.IsNullOrEmpty(path))return;
+            if(device=="MidiDevice" && DrumLabel(path) is string hint)
+            {
+                label.text=page.SelectedActionMap?.name=="FourLaneDrums"?hint:
+                    "MIDI "+int.Parse(path.AsSpan("<MidiDevice>/note".Length));
+                return;
+            }
+            // Never replace an existing translation or a native icon with an
+            // untranslated path. Use the connected control's friendly label.
+            if(label.text?.StartsWith("Input.Control.",StringComparison.Ordinal)==true)
+            {
+                var control=InputControlPath.TryFindControl(page.SelectedDevice,path,0);
+                if(!string.IsNullOrWhiteSpace(control?.displayName))label.text=control.displayName;
+            }
         }
     }
 

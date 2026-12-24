@@ -8,6 +8,8 @@ Customise your controls in **Settings → Controls**. Save a layout for each pla
 
 - **In-game editing** — Change bindings in **Settings → Controls** using the game’s own menus.
 - **Devices** — Choose a keyboard, controller, guitar, drum kit or MIDI pads.
+- **Live previews** — Highlight an action set to see its controls. Select it to start editing. The editor keeps your place after a change.
+- **Default schemes** — Choose a starting layout for new players or a specific device. Each player’s saved choice takes priority.
 - **Custom layouts** — Copy a preset, name your layout and switch back to the original whenever you like.
 - **Local multiplayer** — Give each player a separate layout so changing one player’s controls leaves the others alone.
 - **Multiple inputs** — Use **Add New Binding** to assign another key, button or pad to the same action.
@@ -22,7 +24,7 @@ Customise your controls in **Settings → Controls**. Save a layout for each pla
 
 ## Install on Windows
 
-**Rebinding 1.3.5** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+**Rebinding 1.4.0** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
 A red warning above the main menu names any mod that hasn’t been tested on your game version. Custom Songs and Rebinding share one warning when both are untested. The mods still try to load. If something stops working after a game update, check for a mod update.
 
@@ -49,7 +51,7 @@ On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main
 
 | First mod on a clean game | Adding or updating Rebinding |
 | :---: | :---: |
-| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.5/StageTourRebinding-1.3.5-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.3.5/StageTourRebinding-1.3.5-MOD-ONLY-Update-win-x64.zip) |
+| [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-FULL.png" width="208" alt="Download FULL ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.4.0/StageTourRebinding-1.4.0-FULL-First-Install-Includes-BepInEx-win-x64.zip) | [<img src="https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Download-MOD-ONLY.png" width="208" alt="Download MOD-ONLY ZIP">](https://github.com/CryingLaughing/StageTourRebinding/releases/download/v1.4.0/StageTourRebinding-1.4.0-MOD-ONLY-Update-win-x64.zip) |
 | **FULL** includes Rebinding and BepInEx. Use it only if you have no mod loader. | **MOD-ONLY** is for anyone with [Custom Songs](https://github.com/CryingLaughing/StageTourCustomSongs), Rebinding or compatible BepInEx already installed. |
 
 1. Close STAGE TOUR. In Steam, right-click the game and choose **Manage → Browse local files**. Find `StageTour.exe`.
@@ -96,6 +98,12 @@ The saved timing follows the instrument between players, including guests. If tw
 
 **4. Try it in Quickplay.** Go **Back** and check that your copy is selected. Press <kbd>Z</kbd> to play Green Fret. If you used **Edit**, <kbd>1</kbd> should no longer play that fret. If you chose **Add New Binding**, both keys should work. After a restart, join with the same device and check the scheme name in **Controls**.
 
+### Choose a default
+
+Highlight an action set to preview its bindings. Select it to edit a control. A **+** marks another input for the same action.
+
+On a copy, choose **Edit Control Scheme → Set as Layout Default** to start new players on that scheme. **Set as Device Default** is available for instruments with a distinct serial number. A player’s saved choice comes first, then the device default, the layout default and the game preset. You can clear either default from the same menu.
+
 ### More ways to play
 
 - **Guitar controllers** · Strum up or down to move between the blue action tiles. Press Green to see the inputs for an action, then choose one to edit or remove. Press Red to go back. If your guitar appears as **Xbox Controller**, try **Change Control Scheme → Stage Tour Guitar** and check all five frets and both strum directions before making your copy.
@@ -113,7 +121,7 @@ If a device is missing, check **Manually Select**. You can only bind inputs that
 
 ## Reset, recovery and removal
 
-- **Switch back** by choosing the original layout under **Change Control Scheme**. To reset a copy, select it, reopen **Change Control Scheme** and choose **Reset current scheme**. This restores every action in that copy.
+- **Switch back** by choosing the original layout under **Change Control Scheme**. To reset a copy, select it, choose **Edit Control Scheme → Restore Defaults** and confirm **Reset**. This restores every action in that copy.
 - **Find your files** in r2modman under **Settings → Browse profile folder**. For a manual install, open the game folder.
 - **Back up your settings** by copying `BepInEx\config\StageTourRebinding` with the game closed. The mod keeps layouts in `Schemes.json` and instrument names and timing in `Instruments.json`. If a file is unreadable, it tries the previous valid `.bak` file.
 - **Can’t navigate?** Close the game and rename the configuration folder to `StageTourRebinding.saved`. This preserves your files while you return to the original layouts.

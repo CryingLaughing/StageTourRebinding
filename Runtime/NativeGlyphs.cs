@@ -57,8 +57,21 @@ internal static class NativeGlyphs
                     DevicePlatform = InputDeviceExtensions.GetPlatform(device)
                 };
                 __result = input.QueryControlGlyph(ref query);
-                if (__result != null)
-                    return false;
+                if (__result != null && !__result.IsEmpty) return false;
+                // Some specialised layouts only have artwork on the parent
+                // layout named in the binding. Keep the actual device platform.
+                int end=path.IndexOf('>');
+                if(path.StartsWith("<",StringComparison.Ordinal)&&end>1)
+                {
+                    string origin=path.Substring(1,end-1);
+                    if(origin!=device.layout && origin.IndexOf('*')<0 &&
+                        InputSystem.IsFirstLayoutBasedOnSecond(device.layout,origin))
+                    {
+                        query.DeviceLayout=origin;
+                        __result=input.QueryControlGlyph(ref query);
+                        if(__result!=null&&!__result.IsEmpty)return false;
+                    }
+                }
             }
         }
 

@@ -7,6 +7,7 @@ Change your controls in STAGE TOUR, save a layout for each player and fine-tune 
 ## What the mod does
 
 - [**Change a binding**](#change-a-binding) — Copy a preset, add inputs and set up separate player layouts.
+- [**Choose a default scheme**](#choose-a-default-scheme) — Set a starting layout for new players.
 - [**Set up drums and MIDI**](#drums-and-midi) — Assign pads and pedals by playing them.
 - [**Calibrate an instrument**](#calibrate-an-instrument) — Save its timing for anyone who plays it.
 - [**Adjust timing in Quickplay**](#fine-tune-in-quickplay) — Check whether the slider applies to a player or an instrument.
@@ -15,11 +16,11 @@ Change your controls in STAGE TOUR, save a layout for each player and fine-tune 
 
 ![Green Fret assigned to Z in Control Configuration](images/Bindings.jpg)
 
-*In the Encore layout, Z plays Green Fret. The blue tab shows which controls you’re editing. The white outline marks the selected action.*
+*In the Encore layout, Z plays Green Fret. Highlight Guitar to preview the frets and strum bar. A **+** marks another input for the same action.*
 
 ## Install on Windows
 
-**Rebinding 1.3.5** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
+**Rebinding 1.4.0** supports STAGE TOUR on Steam for Windows x64, builds **27382270** and **27266962**.
 
 A red warning above the main menu names any mod that hasn’t been tested on your game version. Custom Songs and Rebinding share one warning when both are untested. The mods still try to load. If something stops working after a game update, check for a mod update.
 
@@ -54,7 +55,7 @@ Choose **one ZIP** based on what’s already in your game folder.
 - **MOD-ONLY – Update** if you already have Rebinding, Custom Songs or BepInEx 6.0.0-be.793 for Unity IL2CPP. Use this even when you’re adding Rebinding to Custom Songs for the first time.
 - **FULL – First Install** if the game has no mods or loader. It includes BepInEx. Rebinding and Custom Songs share one loader, so you only need FULL once.
 
-**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.3.5/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
+**Before downloading FULL**, read the [first-install terms](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.4.0/docs/FirstInstall.txt). You must **read and agree to both Microsoft licences** for the [.NET runtime](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.4.0/LoaderNotices/dotnet-runtime-Windows-LICENSE-MSFT.txt) and [DiaSymReader Native](https://github.com/CryingLaughing/StageTourRebinding/blob/v1.4.0/LoaderNotices/Microsoft.DiaSymReader.Native-LICENSE.txt). If you do not agree to both, do not download, use or redistribute FULL.
 
 On [Nexus Mods](https://www.nexusmods.com/stagetour/mods/17?tab=files), the main **Manual** button downloads **FULL**. If you already have BepInEx, open **Files** and choose **MOD-ONLY**. The [GitHub release](https://github.com/CryingLaughing/StageTourRebinding/releases/latest) has the same two ZIPs.
 
@@ -80,6 +81,7 @@ On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can app
 
 1. Open **Change Control Scheme** and select your usual layout.
 1. Choose **Edit Control Scheme → Create Copy**. Give the copy a name you’ll recognise.
+1. Highlight an action set to preview it. You can hover, scroll over the action sets or use your usual menu controls. Select the action set to enter the list.
 1. Choose the action you want to change. To play Green Fret with Z on a keyboard, open **Guitar → Green Fret**, select the current key, choose **Edit** and press **Z**.
 1. Go **Back** and check that your copy is selected in Controls. Try the new binding in Quickplay.
 
@@ -96,6 +98,16 @@ On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can app
 ![Two local players with separate control schemes](images/Two-players.png)
 
 *Studio Keys and Guitar 1 are instrument names. Check the control scheme on the right to see which layout each player is using.*
+
+### Choose a default scheme
+
+Select a copy under **Change Control Scheme**, then open **Edit Control Scheme**. Here you can rename, copy, reset or delete it.
+
+- **Set as Layout Default** gives new players a starting scheme for devices with the same input layout. For example, use this to give everyone who joins on a keyboard your preferred keys.
+- **Set as Device Default** applies to one instrument. This option appears when the instrument reports a distinct serial number. If two identical devices share an identifier, use separate player schemes.
+- **Clear Layout Default** or **Clear Device Default** removes that preference and keeps the copy.
+
+A player’s own saved choice comes first, followed by the device default, the layout default and finally the game preset. Renaming a copy keeps its defaults. Deleting the copy clears them. Go **Back** to save.
 
 ## Drums and MIDI
 
@@ -155,7 +167,7 @@ Some drivers list wired and wireless connections as separate devices. If a new d
 
 **Device missing?** For bindings, check **Manually Select**. For timing, join with the device first. The editor can only bind inputs the game receives.
 
-**Want your original controls back?** Choose the original layout under **Change Control Scheme** to switch back without losing your copy. To reset the copy itself, select it, reopen **Change Control Scheme** and choose **Reset current scheme**. This resets every action in that copy.
+**Want your original controls back?** Choose the original layout under **Change Control Scheme** to switch back without losing your copy. To reset the copy itself, select it, choose **Edit Control Scheme → Restore Defaults** and confirm **Reset**. This resets every action in that copy.
 
 **Can’t navigate the menu?** Close the game and rename `BepInEx\config\StageTourRebinding` to `StageTourRebinding.saved`. This keeps your files while you try the original controls again.
 

@@ -20,15 +20,20 @@ internal static class SchemeTools
     static BindingsPage editing;
     internal static void Install(Harmony h)
     {
-        h.Patch(AccessTools.Method(typeof(BindingsPage),nameof(BindingsPage.PromptSelectScheme)),
-            postfix:new HarmonyMethod(typeof(SchemeTools),nameof(Offer)));
         h.Patch(AccessTools.Method(typeof(BindingsPage),nameof(BindingsPage.PromptEditCurrentScheme)),
             prefix:new HarmonyMethod(typeof(SchemeTools),nameof(EditingScheme)));
         h.Patch(AccessTools.Method(typeof(RebirthClient.Common.Input.Actions.PlayerActions),"DeleteControlScheme"),
             postfix:new HarmonyMethod(typeof(SchemeTools),nameof(Deleted)));
     }
 
-    static void EditingScheme(BindingsPage __instance) => editing=__instance;
+    static bool EditingScheme(BindingsPage __instance)
+    {
+        editing=__instance;
+        var current=SchemeStore.Selected(editing);
+        if(!Scheme.Custom(current?.bindingGroup)||!Current(editing,current.bindingGroup))return true;
+        Offer(editing,current);
+        return false;
+    }
 
     // The native callback deletes the asset but can leave its rows selected.
     static void Deleted(InputControlScheme __0)
@@ -44,29 +49,56 @@ internal static class SchemeTools
         page.Refresh();
     }
 
-    // The native picker already has a scrollable list and working pad navigation.
-    // Only add actions for the currently selected custom scheme.
-    static void Offer(BindingsPage __instance)
+    // Keep the native preset copy prompt. For an editable scheme all
+    // management actions live together in a controller-friendly list.
+    static void Offer(BindingsPage page,InputControlScheme current)
     {
-        var page=__instance;
-        var current=SchemeStore.Selected(page);
-        string id=current?.bindingGroup;
-        if(!Scheme.Custom(id))return;
-        var dialogs=page._dialogManager._dialogsOpen;
-        if(dialogs.Count==0)return;
-        var list=dialogs[dialogs.Count-1].TryCast<ListDialog>();
-        if(!list)return;
+        var device=page.SelectedDevice;
+        var id=current.bindingGroup;
+        var layout=SchemeStore.Layout(device);
+        var serial=InstrumentIdentity.UniqueDevice(device);
+        bool general=SchemeStore.IsDefault(layout,id);
+        bool exact=SchemeStore.IsDefault(serial,id);
+        string status=exact && general?"Default for this device and layout":exact?"Default for this device":
+            general?"Default for this layout":"Defaults apply when a player has no saved choice.";
+        var empty=new Il2CppSystem.Collections.Generic.List<InputDevice>();
+        var list=page._dialogManager.SpawnListDialog<InputDevice>("Edit Control Scheme",current.name+"\n"+status,
+            empty.Cast<Il2CppSystem.Collections.Generic.IEnumerable<InputDevice>>(),null,null,
+            "Cancel",DelegateSupport.ConvertDelegate<Il2CppSystem.Action<Dialog>>((Action<Dialog>)(d=>d.Dismiss())));
         void Add(string title,Action action)
         {
             list.SpawnListButton(title,DelegateSupport.ConvertDelegate<UnityAction>((Action)(()=>
             {
-                if(!list||!list.isActiveAndEnabled||!Current(page,id))return;
+                if(!list||!list.isActiveAndEnabled||!Current(page,id)||page.SelectedDevice.Pointer!=device.Pointer)return;
                 list.Dismiss();
                 action();
             })));
         }
-        Add("Rename current scheme",()=>{RenamePage=page;page.PromptRenameScheme(current);});
-        Add("Reset current scheme",()=>Prompt(page,current));
+        Add("Rename",()=>{RenamePage=page;page.PromptRenameScheme(current);});
+        Add("Create Copy",()=>page.PromptCopyScheme(current));
+        void Toggle(string key)
+        {
+            if(key!=layout&&key!=InstrumentIdentity.UniqueDevice(device))return;
+            SchemeStore.ToggleDefault(key,id);
+            page.Refresh();
+        }
+        Add(general?"Clear Layout Default":"Set as Layout Default",()=>Toggle(layout));
+        if(serial!=null)Add(exact?"Clear Device Default":"Set as Device Default",()=>Toggle(serial));
+        Add("Restore Defaults",()=>Prompt(page,current));
+        Add("Delete",()=>
+        {
+            Il2CppSystem.Action<Dialog> Choice(bool yes)=>
+                DelegateSupport.ConvertDelegate<Il2CppSystem.Action<Dialog>>((Action<Dialog>)(d=>
+                {
+                    if(!d||!d.isActiveAndEnabled)return;
+                    d.Dismiss();
+                    if(!yes||!Current(page,id)||page.SelectedDevice.Pointer!=device.Pointer)return;
+                    GlobalVariables.Input.DefaultActions.DeleteControlScheme(current);
+                }));
+            page._dialogManager.SpawnTwoButtonDialog("Delete Control Scheme",
+                $"Delete {current.name} and its saved defaults? This cannot be undone.",
+                "Delete",Choice(true),"Cancel",Choice(false));
+        });
     }
 
     static bool Current(BindingsPage page,string id) => page && page.isActiveAndEnabled &&

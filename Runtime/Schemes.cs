@@ -15,6 +15,9 @@ internal sealed class Scheme
     public string Name {get;set;}
     public string Group {get;set;}
     public string Device {get;set;}
+    // Group is the immutable custom-GUID in both the editor and the file.
+    // Optional keys keep defaults in the same atomic transaction as the rows.
+    public string[] DefaultFor {get;set;}
     public string Original {get;set;}
     public Dictionary<string,List<Stroke>> Actions {get;set;}=new();
 

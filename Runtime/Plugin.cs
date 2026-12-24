@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TourKeys;
 
-[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.3.5")]
+[BepInPlugin("local.stagetour.rebinding", "Stage Tour Rebinding", "1.4.0")]
 public sealed class RebindingPlugin:BasePlugin
 {
     public override void Load()

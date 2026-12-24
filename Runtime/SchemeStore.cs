@@ -24,6 +24,35 @@ internal static class SchemeStore
     static Scheme[] previous=Array.Empty<Scheme>();
     static readonly Dictionary<string,string> original=new(StringComparer.OrdinalIgnoreCase);
     internal static string Original(string group) => original.GetValueOrDefault(group);
+    // Keyed by concrete layout or a hashed hardware identity. Never persist
+    // slot numbers, device indexes, nicknames or raw serial numbers.
+    static readonly Dictionary<string,string> defaults=new(StringComparer.Ordinal);
+    internal static string Layout(InputDevice device)=>"layout:"+device.layout;
+    internal static bool IsDefault(string key,string group)=>key!=null&&defaults.GetValueOrDefault(key)==group;
+
+    internal static void ToggleDefault(string key,string group)
+    {
+        if(key==null||!Scheme.Custom(group)||failed)return;
+        if(IsDefault(key,group))defaults.Remove(key);
+        else defaults[key]=group;
+    }
+
+    static void IndexDefaults(Scheme[] records)
+    {
+        defaults.Clear();
+        foreach(var s in records)
+            foreach(var key in s.DefaultFor??Array.Empty<string>())
+                if(!string.IsNullOrWhiteSpace(key)&&key.Length<=256)defaults.TryAdd(key,s.Group);
+    }
+
+    static string Preferred(InputDevice device,Func<string,bool> supports)
+    {
+        if(defaults.Count==0)return null;
+        string key=InstrumentIdentity.UniqueDevice(device);
+        if(key!=null&&defaults.TryGetValue(key,out var exact)&&supports(exact))return exact;
+        return defaults.TryGetValue(Layout(device),out var general)&&supports(general)?general:null;
+    }
+
     static IntPtr owner;
     static bool pending,failed;
     static string last="[]";
@@ -139,31 +168,58 @@ internal static class SchemeStore
         {
             if(!recallMain.Contains(i)&&!recallMidi.Contains(i))continue;
             var profile=players[i]?.Profile;
-            if(profile==null||profile.IsGuest||profile.IsBot||profile.ControlSchemes==null)continue;
+            if(profile==null||profile.IsBot)continue;
             void Check(InputDevice d,bool midi)
             {
-                if(d==null||!d.added||choices.ContainsKey(d.deviceId)||!profile.ControlSchemes.ContainsKey(d.layout))return;
-                string name=profile.ControlSchemes[d.layout];
-                var saved=previous.FirstOrDefault(s=>s.Name==name||s.Group==name);
-                if(saved==null)return;
+                if(d==null||!d.added||choices.ContainsKey(d.deviceId))return;
                 var slot=manager._playerInputs[i];
                 var actions=(midi?slot?.Item2:slot?.Item1)?._actions;
                 string current=midi?manager.GetPlayerMidiScheme(i):manager.GetPlayerInputScheme(i);
-                if(current==saved.Name||current==saved.Group)return;
-                if(!string.IsNullOrEmpty(current)&&current!=actions?.DefaultScheme)return;
-                choices[d.deviceId]=(d,saved.Group);
+                if(actions==null||(!string.IsNullOrEmpty(current)&&current!=actions.DefaultScheme))return;
+                var prefs=profile.ControlSchemes;
+                if(!profile.IsGuest&&prefs!=null&&prefs.ContainsKey(d.layout))
+                {
+                    string name=prefs[d.layout];
+                    var saved=previous.FirstOrDefault(s=>s.Name==name||s.Group==name);
+                    if(saved!=null)
+                    {
+                        if(current!=saved.Name&&current!=saved.Group)choices[d.deviceId]=(d,saved.Group);
+                        return;
+                    }
+                    if(actions.SupportedSchemes?.Any(t=>t==name)==true)return;
+                }
+                // Apply a fallback to this live action set only. A later change
+                // of default must not be hidden by an auto-saved preference.
+                var supported=actions.SupportedSchemes;
+                string Token(string group)
+                {
+                    var s=previous.FirstOrDefault(r=>r.Group==group);
+                    return s==null?null:supported?.FirstOrDefault(t=>t==s.Name||t==s.Group);
+                }
+                string wanted=Preferred(d,key=>Token(key)!=null);
+                if(wanted==null)return;
+                actions.SetScheme(Token(wanted));
+                actions.UpdateAvailableMappings();
+                actions.UpdateControlGlyphs();
+                (midi?slot.Item2:slot.Item1).RefreshSupportedInstruments();
             }
             if(recallMain.Contains(i))Check(manager.GetPlayerMainDevice(i),false);
             if(recallMidi.Contains(i)&&manager.HasMidiPairing(i))Check(manager.GetPlayerMidiDevice(i),true);
         }
     }
 
+    // Merely viewing an inherited default must not pin it to the profile.
+    static IntPtr previewDevice;
+    static string previewGroup;
+
     static void Remember(BindingsPage __instance)
     {
         var device=__instance.SelectedDevice;
         if(device==null||!device.added)return;
         var selection=Selected(__instance);
-        if(selection is not null)choices[device.deviceId]=(device,selection.bindingGroup);
+        bool unchanged=previewDevice==device.Pointer&&selection?.bindingGroup==previewGroup;
+        previewDevice=IntPtr.Zero;
+        if(!unchanged&&selection is not null)choices[device.deviceId]=(device,selection.bindingGroup);
     }
 
     internal static void CheckDevice(BindingsPage page)
@@ -177,6 +233,13 @@ internal static class SchemeStore
     static void ShowActive(BindingsPage __instance,InputDevice __0)
     {
         if(__0==null||!__0.added||__instance.SelectedDevice?.Pointer!=__0.Pointer||__instance._supportedSchemes==null)return;
+        ResolvePreview(__instance,__0);
+        previewDevice=__0.Pointer;
+        previewGroup=Selected(__instance)?.bindingGroup;
+    }
+
+    static void ResolvePreview(BindingsPage __instance,InputDevice __0)
+    {
         var manager=GlobalVariables.Input;
         int count=Math.Min(manager._playerInputs?.Length??0,GlobalVariables.Players?._players?.Length??0);
         for(int i=0;i<count;i++)
@@ -199,6 +262,11 @@ internal static class SchemeStore
         var current=Selected(__instance)?.bindingGroup;
         var next=choices.TryGetValue(__0.deviceId,out var choice) && choice.device.Pointer==__0.Pointer
             ? options.FirstOrDefault(c=>c.bindingGroup==choice.group) : null;
+        if(next is null)
+        {
+            string preferred=Preferred(__0,id=>options.Any(c=>c.bindingGroup==id));
+            if(preferred!=null)next=options.FirstOrDefault(c=>c.bindingGroup==preferred);
+        }
         if(next is null&&options.Any(c=>c.bindingGroup==current))return;
         next??=options.FirstOrDefault(c=>c.name.EndsWith(".Default",StringComparison.Ordinal))
             ?? options.FirstOrDefault(c=>!Scheme.Custom(c.bindingGroup)) ?? options.FirstOrDefault();
@@ -251,6 +319,7 @@ internal static class SchemeStore
     {
         owner=manager.Pointer;
         original.Clear();
+        defaults.Clear();
         failed=false;
         last="[]";
         previous=Array.Empty<Scheme>();
@@ -264,6 +333,7 @@ internal static class SchemeStore
             s.EnsureNavigation(manager);
         }
         if(saved.Length>0)Scheme.Register(manager,saved,true);
+        IndexDefaults(saved);
         previous=saved;
         last=Snapshot(saved);
         Debug.Log("Rebinding: restored "+saved.Length+" control schemes.");
@@ -344,7 +414,12 @@ internal static class SchemeStore
     static void Commit(Manager manager)
     {
         var data=Scheme.Read(manager.DefaultActions.Asset);
-        foreach(var record in data)record.Original=original.GetValueOrDefault(record.Group);
+        foreach(var record in data)
+        {
+            record.Original=original.GetValueOrDefault(record.Group);
+            var keys=defaults.Where(pair=>pair.Value==record.Group).Select(pair=>pair.Key).OrderBy(k=>k,StringComparer.Ordinal).ToArray();
+            record.DefaultFor=keys.Length>0?keys:null;
+        }
         Validate(manager,data);
         bool repaired=false;
         foreach(var record in data)repaired|=record.EnsureNavigation(manager);
@@ -354,6 +429,7 @@ internal static class SchemeStore
             file.Save(data,items=>Validate(manager,items),
                 ()=>Scheme.Register(manager,data,repaired),()=>Scheme.Register(manager,previous,true));
             var before=previous;
+            IndexDefaults(data);
             previous=data;
             last=encoded;
             MigratePreferences(before,data);
@@ -424,6 +500,7 @@ internal static class SchemeStore
         }
         catch(Exception e)
         {
+            IndexDefaults(previous);
             if(loading)failed=true;
             else Notify("Stage Tour could not save or apply all of your changes. Check the active scheme before playing. If this continues, check the BepInEx log.");
             recallMain.Clear();

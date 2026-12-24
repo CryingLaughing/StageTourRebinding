@@ -16,6 +16,104 @@ internal static class EditorInput
 {
     static BindingsPage editor;
     static float quietUntil;
+    static InputAction returnAction;
+    static string returnGroup;
+    static IntPtr returnDevice;
+    static int returnIndex, returnAfter;
+    static bool fromAction;
+
+    internal static void WatchMap(Transform root,string mapName)
+    {
+        var button=root.GetComponent<ButtonNavigatable>();
+        if(!button)return;
+        button.AddOnSelectedListener(DelegateSupport.ConvertDelegate<UnityAction>((Action)(()=>
+        {
+            var page=editor;
+            if(!page||!page._page.IsCurrentPage||page.SelectedDevice?.added!=true||
+                page._dialogManager.IsDialogOpen||page.SelectedActionMap?.name==mapName)return;
+            var map=RebirthClient.Common.GlobalVariables.Input.DefaultActions.Asset.FindActionMap(mapName,false);
+            if(map==null)return;
+            returnAction=null;
+            page.SetActionMap(map);
+        })));
+    }
+
+    static void Track(BindingsPage page,InputAction action,int index)
+    {
+        if(!editor||!page||editor.Pointer!=page.Pointer||action==null)return;
+        returnAction=action;
+        returnGroup=SchemeStore.Selected(page)?.bindingGroup;
+        returnDevice=page.SelectedDevice?.Pointer??IntPtr.Zero;
+        returnIndex=index;
+        returnAfter=Time.frameCount+2;
+    }
+
+    static void TrackBinding(BindingNavItem __instance)
+    {
+        fromAction=false;
+        Track(__instance._page,__instance._action,__instance._bindingIndex);
+    }
+
+    static int width,height;
+    static float nextScroll;
+
+    static Camera CameraFor(RectTransform maps)
+    {
+        var canvas=maps.GetComponentInParent<Canvas>()?.rootCanvas;
+        return !canvas||canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
+    }
+
+    static void UpdateSidebar()
+    {
+        if(width!=Screen.width||height!=Screen.height)
+        {
+            width=Screen.width;
+            height=Screen.height;
+            ControlsArt.Fit(editor);
+        }
+        // The six instruments fit at once. Scroll only the action sets
+        // while the pointer is over them, leaving the binding scroller alone.
+        var mouse=Mouse.current;
+        if(mouse==null||Time.unscaledTime<nextScroll)return;
+        var delta=mouse.scroll.ReadValue().y;
+        if(delta==0||editor._dialogManager.IsDialogOpen||!editor._page.IsCurrentPage)return;
+        var maps=editor.transform.Find("Left/Map List")?.GetComponent<RectTransform>();
+        if(!maps||!RectTransformUtility.RectangleContainsScreenPoint(maps,mouse.position.ReadValue(),
+           CameraFor(maps)))return;
+        if(maps.childCount==0)return;
+        int current=Array.IndexOf(ControlsArt.Maps,editor.SelectedActionMap?.name);
+        int index=Math.Clamp(current+(delta<0?1:-1),0,maps.childCount-1);
+        var button=maps.GetChild(index).GetComponent<ButtonNavigatable>();
+        if(button&&button.isActiveAndEnabled)button.Select(true,SelectionOrigin.Navigation);
+        nextScroll=Time.unscaledTime+.12f;
+    }
+
+    internal static void RestoreFocus()
+    {
+        if(editor is null||!editor)return;
+        UpdateSidebar();
+        if(returnAction==null||Time.frameCount<returnAfter)return;
+        var page=editor;
+        if(!page||!page._page.IsCurrentPage||page.SelectedDevice?.Pointer!=returnDevice||
+           page.SelectedActionMap?.Pointer!=returnAction.actionMap?.Pointer||
+           SchemeStore.Selected(page)?.bindingGroup!=returnGroup)
+        { returnAction=null;return; }
+        if(page._dialogManager.IsDialogOpen){returnAfter=Time.frameCount+2;return;}
+        var list=page._bindingsList;
+        var group=list.NavGroup;
+        var rows=list._bindingsData;
+        if(rows==null||group.ElementCount!=rows.Count)return;
+        int target=-1;
+        for(int i=0;i<rows.Count;++i)
+        {
+            var row=rows[i];
+            if(row.Action?.Pointer!=returnAction.Pointer)continue;
+            if(row.BindingIndex<0)target=i;
+            if(!fromAction&&row.BindingIndex==returnIndex){target=i;break;}
+        }
+        returnAction=null;
+        if(target>=0)group.SelectElement(target,true,SelectionOrigin.Programmatically);
+    }
 
     internal static void Install(Harmony h)
     {
@@ -29,6 +127,7 @@ internal static class EditorInput
             postfix: new HarmonyMethod(typeof(EditorInput), nameof(Selected)));
         Before(typeof(ButtonNavigatable), nameof(ButtonNavigatable.OnSubmit), nameof(Submit));
         Before(typeof(BindingNavItem), nameof(BindingNavItem.OnSubmit), nameof(Submit));
+        Before(typeof(BindingNavItem),nameof(BindingNavItem.OnSubmit),nameof(TrackBinding));
         Before(typeof(NavGroup), nameof(NavGroup.Jump), nameof(Move));
         Before(typeof(ActionNavItem), nameof(ActionNavItem.OnSubmit), nameof(Choose));
     }
@@ -36,6 +135,7 @@ internal static class EditorInput
     static void Open(BindingsPage __instance)
     {
         editor = __instance;
+        width=height=0;
         quietUntil = 0;
         // Only the editor's automatic device picker. Leave join, calibration
         // matching and the timed capture of individual bindings alone.
@@ -44,7 +144,7 @@ internal static class EditorInput
 
     static void Close(BindingsPage __instance)
     {
-        if (editor?.Pointer == __instance.Pointer) editor = null;
+        if (editor?.Pointer == __instance.Pointer){editor=null;returnAction=null;}
     }
 
     static void Selected(BindingsPage __instance, InputDevice __0)
@@ -105,6 +205,8 @@ internal static class EditorInput
             return true;
         string group = SchemeStore.Selected(page)?.bindingGroup;
         if (!Scheme.Custom(group)) return true;
+        fromAction=true;
+        Track(page,action,-1);
         var rows = page._bindingsList._bindingsData;
         var choices = new List<(int index, string text, string path)>();
         for (int i = 0; i < rows.Count; ++i)

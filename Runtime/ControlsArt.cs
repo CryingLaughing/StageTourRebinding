@@ -8,6 +8,7 @@ using HarmonyLib;
 using Il2CppInterop.Runtime;
 using RebirthClient.Common;
 using RebirthClient.Common.Input;
+using RebirthClient.Common.Localization;
 using RebirthClient.Common.Menu;
 using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Menu.Bindings;
@@ -28,7 +29,7 @@ internal static class ControlsArt
         Kit = "Tutorials_Drums_Drums", Xbox = "Tutorials_Gamepad_XboxController",
         Switch = "Tutorials_Gamepad_Switch2Controller", PS = "Tutorials_Gamepad_PS5Controller",
         KeyFace = "T_UI_ControllerIcons_GenericKey", Directions = "T_UI_ControllerIcons_Navigate";
-    static readonly string[] Maps = { "Menu","FiveFretGuitar","FourLaneDrums","FourLaneGamepad","FiveLaneGamepad","Vocals" };
+    internal static readonly string[] Maps = { "Menu","FiveFretGuitar","FourLaneDrums","FourLaneGamepad","FiveLaneGamepad","Vocals" };
     static readonly string[] Badges = { Directions,"FiveFretGuitar","FourLaneDrums","FourLanePad","FiveLanePad","Vocals" };
     static readonly string[] Players = { "Player1_Icon","Player2_Icon","Player3_Icon","Player4_Icon" };
     static readonly Dictionary<string,Sprite> art = new(StringComparer.Ordinal);
@@ -244,18 +245,14 @@ internal static class ControlsArt
                     Label(text,true,31,TextAlignmentOptions.MidlineLeft);
                     text.margin=new Vector4(19,0,12,0);
                 }
-                var title=page.transform.Find("MenuBase/Title Container/Title")?.GetComponent<TMP_Text>();
-                if(title)
-                {
-                    title.rectTransform.sizeDelta=new Vector2(855,88);
-                    title.rectTransform.anchoredPosition=new Vector2(74,-25);
-                    Label(title,true,68,TextAlignmentOptions.MidlineLeft);
-                }
+                StyleEditor(page,left,right,operations,maps);
+                Fit(page);
                 Picture(left,"Controls Styled",null);
             }
             for(int i=0;i<Math.Min(maps.childCount,Maps.Length);i++)
             {
                 var button=maps.GetChild(i);
+                if(!button.Find("Instrument"))EditorInput.WatchMap(button,Maps[i]);
                 Surface(button,i==selected);
                 var icon=Picture(button,"Instrument",Get(Badges[i]));
                 Box(icon.rectTransform,13,3,44,44);
@@ -269,9 +266,94 @@ internal static class ControlsArt
         catch(Exception e){Warn(e);}
     }
 
+    static TMP_Text Caption(Transform parent,string name,TMP_Text source,float x,float y,float width,float height,float size)
+    {
+        var existing=parent.Find(name);
+        if(existing)return existing.GetComponent<TMP_Text>();
+        var text=Object.Instantiate(source,parent,false);
+        text.name=name;
+        var flex=text.GetComponent<FlexLayout>();
+        if(flex)flex.enabled=false;
+        var loc=text.GetComponent<LocalizeText>();
+        if(loc)loc.enabled=false;
+        text.raycastTarget=false;
+        text.enabled=true;
+        text.gameObject.SetActive(true);
+        text.margin=Vector4.zero;
+        Label(text,false,size,TextAlignmentOptions.MidlineLeft);
+        Box(text.rectTransform,x,y,width,height);
+        return text;
+    }
+
+    static void StyleEditor(BindingsPage page,Transform left,Transform right,Transform operations,Transform maps)
+    {
+        // Use the installed Settings page for fonts, icon and heading. Keep
+        // both navigation groups and the native virtualised binding list.
+        var settings=page.transform.parent.Find("SettingsMenu").GetComponent<RebirthClient.Menu.SettingsMenu.SettingsMenu>();
+        var template=settings._generalSettingsTab.transform.Find("TitleSection");
+        var section=template.Find("Subtitle").GetComponent<TMP_Text>();
+        var menu=page.transform.Find("MenuBase");
+        var stock=menu.Find("Title Container");
+        var header=menu.Find("Header");
+        var top=Picture(menu,"Settings heading",null).rectTransform;
+        Box(top,0,0,1920,170,.5f);
+        top.pivot=new Vector2(.5f,1);
+        var icon=Picture(top,"Settings cog",template.Find("Icon").GetComponent<Image>().sprite);
+        Box(icon.rectTransform,150,45,52,52);
+        var name=Caption(top,"Editor title",template.Find("Title").GetComponent<TMP_Text>(),216,31,1500,76,56);
+        name.font=heading;
+        name.text=Polish.Text("Menu.BindingsList","Control Bindings");
+        var hint=Caption(top,"Editor hint",section,150,102,1620,46,27);
+        hint.text="Choose an action set, then select a control to change its binding.";
+        hint.color=Sky;
+        var rule=Picture(top,"Title rule",null);
+        rule.enabled=true;
+        rule.color=new Color(.32f,.45f,.64f,.4f);
+        Box(rule.rectTransform,150,159,1620,2);
+        if(stock)stock.gameObject.SetActive(false);
+        if(header)header.gameObject.SetActive(false);
+        foreach(var panel in new[]{left,right})
+        {
+            var r=panel.GetComponent<RectTransform>();
+            r.anchorMin=r.anchorMax=new Vector2(0.5f,1);
+            r.pivot=new Vector2(0,1);
+            r.anchoredPosition=new Vector2(panel.Pointer==left.Pointer?-810:-385,-186);
+            r.sizeDelta=new Vector2(panel.Pointer==left.Pointer?400:1195,790);
+        }
+        operations.GetComponent<FlexLayout>().MarginTop=117f;
+        maps.GetComponent<FlexLayout>().MarginTop=42f;
+        var cap=Caption(left,"Action Sets",section,12,367,376,43,28);
+        cap.color=Sky;
+        cap.text="Action Sets";
+        var background=Picture(left,"Selected setup",null);
+        background.enabled=true;
+        background.color=Ink;
+        Box(background.rectTransform,0,0,400,106);
+        var edge=Picture(left,"Setup accent",null);
+        edge.enabled=true;
+        edge.color=Sky;
+        Box(edge.rectTransform,0,0,5,106);
+        foreach(var panel in new[]{left,right})panel.GetComponent<FlexLayout>().FullRefreshRootLayoutImmediate();
+    }
+
+    internal static void Fit(BindingsPage page)
+    {
+        var area=page.GetComponent<RectTransform>().rect;
+        if(area.width<=0||area.height<=0)return;
+        float scale=Math.Min(1f,Math.Min(area.width/1920f,area.height/1080f));
+        var top=page.transform.Find("MenuBase/Settings heading");
+        if(!top)return;
+        var left=page.transform.Find("Left");
+        var right=page.transform.Find("Right");
+        top.localScale=left.localScale=right.localScale=new Vector3(scale,scale,1);
+        left.GetComponent<RectTransform>().anchoredPosition=new Vector2(-810*scale,-186*scale);
+        right.GetComponent<RectTransform>().anchoredPosition=new Vector2(-385*scale,-186*scale);
+    }
+
     static void Header(BindingsPage page,Transform right,int map)
     {
         var device=page.SelectedDevice;
+        var left=page.transform.Find("Left");
         var first=right.Find("Device");
         var scheme=right.Find("Control Scheme");
         var action=right.Find("Action Map");
@@ -284,32 +366,31 @@ internal static class ControlsArt
                 field.GetComponent<Graphic>().enabled=false;
                 field.GetComponent<FlexLayout>().Height=30f;
             }
-            view.GetComponent<FlexLayout>().Height=585f;
+            view.GetComponent<FlexLayout>().Height=675f;
             var back=Picture(right,"Controls Panel",null);
             back.enabled=true;
             back.color=Ink;
             Box(back.rectTransform,0,0,1195,106);
             back.transform.SetAsFirstSibling();
-            var edge=Picture(right,"Accent",null);
-            edge.enabled=true;edge.color=Sky;
-            Box(edge.rectTransform,0,0,5,106);
         }
         var badge=Picture(right,"Player",Badge(Owner(device)));
-        Box(badge.rectTransform,22,22,62,62);
+        Box(badge.rectTransform,956,22,62,62);
         var image=Picture(right,"Hardware",DeviceArt(device));
-        Box(image.rectTransform,badge.enabled?94:20,8,118,90);
+        Box(image.rectTransform,1040,8,130,90);
         var emblem=Picture(right,"Current Instrument",map>=0?Get(Badges[map]):null);
-        Box(emblem.rectTransform,1098,15,76,76);
-        void Field(Transform root,float x,float y,float w)
+        Box(emblem.rectTransform,22,15,76,76);
+        var fieldName=action.Find("Text").GetComponent<TMP_Text>();
+        Label(fieldName,false,33,TextAlignmentOptions.MidlineLeft);
+        Box(fieldName.rectTransform,120,-51,800,48);
+        void Summary(Transform root,string key,float y)
         {
-            var text=root.Find("Text").GetComponent<TMP_Text>();
-            Label(text,false,26,TextAlignmentOptions.MidlineLeft);
-            Box(text.rectTransform,x,y,w,48);
+            var original=root.Find("Text").GetComponent<TMP_Text>();
+            var label=Caption(left,key,original,18,y,368,46,24);
+            label.text=original.text;
+            original.enabled=false;
         }
-        var start=badge.enabled?229:155;
-        Field(first,start,6,790-start);
-        Field(scheme,start,12,790-start);
-        Field(action,805,-51,285);
+        Summary(first,"Controller label",6);
+        Summary(scheme,"Layout label",53);
     }
 
     static void Devices(BindingsPage __instance)
@@ -443,7 +524,7 @@ internal static class ControlsArt
                         Label(extra,false,23,TextAlignmentOptions.MidlineRight);
                         Box(extra.rectTransform,-581,0,553,75);
                     }
-                    extra.text=InputActionExtensions.GetLocalizedName(row._action);
+                    extra.text="+  "+InputActionExtensions.GetLocalizedName(row._action);
                     extra.enabled=true;
                 }
                 else if(extra)extra.enabled=false;

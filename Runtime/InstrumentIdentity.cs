@@ -32,6 +32,16 @@ internal static class InstrumentIdentity
         return "";
     }
 
+    internal static string UniqueDevice(InputDevice device)
+    {
+        if(device==null || !device.added || Serial(device.description.serial).Length==0)return null;
+        var key=Read(device).Key;
+        if(string.IsNullOrEmpty(key))return null;
+        foreach(var peer in InputSystem.devices)
+            if(peer.Pointer!=device.Pointer && peer.layout==device.layout && Read(peer).Key==key)return null;
+        return "device:"+key;
+    }
+
     static string Field(JsonElement root, string property)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(property, out var value)) return "";
