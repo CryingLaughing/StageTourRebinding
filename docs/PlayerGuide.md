@@ -85,6 +85,10 @@ On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can app
 1. Choose the action you want to change. To play Green Fret with Z on a keyboard, open **Guitar → Green Fret**, select the current key, choose **Edit** and press **Z**.
 1. Go **Back** and check that your copy is selected in Controls. Try the new binding in Quickplay.
 
+| Copy a preset | Change an input |
+| :---: | :---: |
+| [![Create Copy highlighted on the read-only keyboard preset](images/Create-Copy.jpg)](images/Create-Copy.jpg) | [![Edit selected for Green Fret on key 1](images/Edit-Binding.jpg)](images/Edit-Binding.jpg) |
+
 **Using a guitar?** Strum up or down to move between the blue action tiles. Press Green to see the inputs for that action. Choose one to **Edit** or **Remove**. Press Red to go back. With a mouse, click an input on the right.
 
 **Seeing Green Fret and Solo Green Fret?** On build **27382270**, the default Guitar layout lists both. To change just one, select that input on your copy and choose **Edit**. Your guitar needs to report separate solo fret inputs to use them.
@@ -102,6 +106,8 @@ On a CRKD multi-platform Les Paul Collector’s Edition, **PC + Mode 8** can app
 ### Choose a default scheme
 
 Select a copy under **Change Control Scheme**, then open **Edit Control Scheme**. Here you can rename, copy, reset or delete it.
+
+![Set as Layout Default and Set as Device Default on a saved control scheme](images/Defaults.jpg)
 
 - **Set as Layout Default** gives new players a starting scheme for devices with the same input layout. For example, use this to give everyone who joins on a keyboard your preferred keys.
 - **Set as Device Default** applies to one instrument. This option appears when the instrument reports a distinct serial number. If two identical devices share an identifier, use separate player schemes.

@@ -94,6 +94,10 @@ The saved timing follows the instrument between players, including guests. If tw
 
 **3. Move Green Fret from 1 to Z.** On a keyboard, choose **Guitar → Green Fret**, select the existing key, choose **Edit** and press <kbd>Z</kbd>. Choose **Add New Binding** to keep the old key and add a second one. With a mouse, you can click the key on the right directly.
 
+| Copy a preset | Change an input |
+| :---: | :---: |
+| [![Create Copy highlighted on the read-only keyboard preset](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Create-Copy.jpg)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Create-Copy.jpg) | [![Edit selected for Green Fret on key 1](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Edit-Binding.jpg)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Edit-Binding.jpg) |
+
 ![Control Bindings editor with Guitar selected and Green Fret bound to Z in the Encore scheme](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Bindings.jpg)
 
 **4. Try it in Quickplay.** Go **Back** and check that your copy is selected. Press <kbd>Z</kbd> to play Green Fret. If you used **Edit**, <kbd>1</kbd> should no longer play that fret. If you chose **Add New Binding**, both keys should work. After a restart, join with the same device and check the scheme name in **Controls**.
@@ -103,6 +107,8 @@ The saved timing follows the instrument between players, including guests. If tw
 Highlight an action set to preview its bindings. Select it to edit a control. A **+** marks another input for the same action.
 
 On a copy, choose **Edit Control Scheme → Set as Layout Default** to start new players on that scheme. **Set as Device Default** is available for instruments with a distinct serial number. A player’s saved choice comes first, then the device default, the layout default and the game preset. You can clear either default from the same menu.
+
+![Set as Layout Default and Set as Device Default on a saved control scheme](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Defaults.jpg)
 
 ### More ways to play
 
@@ -115,7 +121,7 @@ On a copy, choose **Edit Control Scheme → Set as Layout Default** to start new
 
 | Two players, two layouts | Multiple MIDI notes for Red Drum |
 | :---: | :---: |
-| [![Keyboard and guitar players using different schemes](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png) | [![Red Drum with multiple note assignments, including note 60](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png) |
+| [![Keyboard and guitar players using different schemes](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/Two-players.png) | [![Studio Drums with several MIDI notes assigned to Red Drum](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png)](https://raw.githubusercontent.com/CryingLaughing/StageTourRebinding/main/docs/images/MIDI.png) |
 
 If a device is missing, check **Manually Select**. You can only bind inputs that STAGE TOUR receives.
 
